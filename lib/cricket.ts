@@ -16,11 +16,15 @@ import { mockScorecard, mockScores } from "./mock";
 import { DAY_MS } from "./time";
 
 // ---- Cache times (seconds). Free tier is ~100 requests/day, so be careful. ----
-const LIST_CACHE = 60; // live/upcoming/recent list (one API call powers all three pages)
+// "currentMatches" gives live and just-finished matches with every innings, so it drives
+// the live scores. "cricScore" is the full fixtures/results list and changes slowly.
+const CURRENT_CACHE = 60;
+const FIXTURES_CACHE = 10 * 60;
 const LIVE_SCORECARD_CACHE = 60;
 const FINISHED_SCORECARD_CACHE = 24 * 60 * 60;
 
-const API_BASE = "https://api.cricapi.com/v1";
+// CRICKET_API_BASE is only for testing against a fake server.
+const API_BASE = process.env.CRICKET_API_BASE || "https://api.cricapi.com/v1";
 
 function apiKey(): string | undefined {
   return process.env.CRICKET_API_KEY?.trim() || undefined;
@@ -86,6 +90,7 @@ export type RawScorecard = {
   teams?: string[];
   tossWinner?: string;
   tossChoice?: string;
+  matchStarted?: boolean;
   matchEnded?: boolean;
   score?: { r?: number; w?: number; o?: number; inning?: string }[];
   scorecard?: RawInnings[];
@@ -107,8 +112,14 @@ async function callApi<T>(path: string, params: Record<string, string> = {}): Pr
 }
 
 const cachedScores = unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cricScore"], {
-  revalidate: LIST_CACHE,
+  revalidate: FIXTURES_CACHE,
 });
+
+const cachedCurrent = unstable_cache(
+  () => callApi<RawScorecard[]>("currentMatches", { offset: "0" }),
+  ["currentMatches"],
+  { revalidate: CURRENT_CACHE },
+);
 
 const scorecardPath = () => (fullScorecard() ? "match_scorecard" : "match_info");
 
@@ -135,12 +146,116 @@ function classify(raw: { matchType?: string; series?: string; t1: string; t2: st
   const t2Nation = isTestNation(raw.t2);
 
   if (type === "odi") return t1Nation || t2Nation ? "ODI" : null;
-  if (type.startsWith("t20") || type === "t10" || type === "list a" || type === "lista") return null;
+  if (/t20|t10|list|one.?day|\bodi/.test(type)) return null;
 
   // Anything else is (or may be) multi-day.
   if (type === "test" && t1Nation && t2Nation) return "Test";
-  if (isFirstClassSeries(series)) return "First-class";
+  if (isFirstClassSeries(series) && !LIMITED_OVERS_NAME.test(series)) return "First-class";
   return null;
+}
+
+// Tour series often mix formats, so only first-class matches are checked against this.
+const LIMITED_OVERS_NAME = /one-?day|list[- ]?a\b|50[- ]over|\bt20|twenty20/i;
+
+// A finished first-class match always has at least one side batting twice (or a draw).
+// A finished "won by" result with one innings each was really a one-day game.
+function looksOneDay(status: string, inningsPerTeam: number[]): boolean {
+  return /won by/i.test(status) && inningsPerTeam.every((n) => n <= 1);
+}
+
+// Fallback when we only have cricScore's single score per side: both under 50 overs.
+function looksOneDayFromScores(status: string, scores: (string | undefined)[]): boolean {
+  if (!/won by/i.test(status) || scores.some((s) => !s || s.includes("&"))) return false;
+  return scores.every((s) => {
+    const overs = Number(s!.match(/\(([\d.]+)\)/)?.[1]);
+    return Number.isFinite(overs) && overs <= 50;
+  });
+}
+
+// ---- Innings-by-innings scores ("342 & 215/8 (64.2)") ----
+
+type RawInningsScore = { r?: number; w?: number; o?: number; inning?: string };
+
+function inningsFor(team: string, score: RawInningsScore[]): RawInningsScore[] {
+  const name = cleanTeamName(team).toLowerCase();
+  return score.filter((s) => {
+    const m = (s.inning || "").match(/^(.*?)\s+inning\s*\d+/i);
+    return m ? cleanTeamName(m[1]).toLowerCase() === name : false;
+  });
+}
+
+function formatInnings(list: RawInningsScore[]): string | undefined {
+  if (list.length === 0) return undefined;
+  return list
+    .map((s, i) => {
+      const runs = `${s.r ?? 0}${s.w !== undefined && s.w < 10 ? `/${s.w}` : ""}`;
+      // Overs only on the team's latest innings, to keep it readable.
+      return i === list.length - 1 && s.o !== undefined ? `${runs} (${s.o})` : runs;
+    })
+    .join(" & ");
+}
+
+function stateFrom(raw: RawScorecard): MatchState {
+  if (raw.matchEnded) return "result";
+  if (raw.matchStarted) return "live";
+  return "upcoming";
+}
+
+// currentMatches names look like "New Zealand vs Sri Lanka, 2nd Test, Sri Lanka tour of New Zealand, 2026".
+function seriesFromName(name: string): string {
+  return name.split(",").slice(1).join(",").trim() || name;
+}
+
+// Overlay full innings data from currentMatches onto a match from the fixtures list.
+function withInnings(match: Match, cur: RawScorecard): Match | null {
+  const score = cur.score || [];
+  const counts = match.teams.map((t) => inningsFor(t.name, score).length);
+  const state = stateFrom(cur);
+  if (match.format === "First-class" && state === "result" && looksOneDay(cur.status || match.status, counts)) return null;
+  return {
+    ...match,
+    state,
+    status: cur.status || match.status,
+    teams: match.teams.map((t) => ({ ...t, score: formatInnings(inningsFor(t.name, score)) ?? t.score })) as Match["teams"],
+  };
+}
+
+// Once a match has finished, currentMatches soon drops it, and cricScore only has one
+// score per side. So we remember the full innings for finished matches in the server
+// cache (no extra API calls). Throwing means "nothing stored" and isn't cached.
+const REMEMBER_FOR = 14 * 24 * 60 * 60;
+
+async function rememberedTeams(id: string, teams?: Match["teams"]): Promise<Match["teams"] | undefined> {
+  try {
+    return await unstable_cache(
+      async () => {
+        if (!teams) throw new Error("not stored");
+        return teams;
+      },
+      ["innings", id],
+      { revalidate: REMEMBER_FOR },
+    )();
+  } catch {
+    return undefined;
+  }
+}
+
+function fromCurrent(cur: RawScorecard): Match | null {
+  const [t1 = "", t2 = ""] = cur.teams || [];
+  const series = seriesFromName(cur.name || "");
+  const format = classify({ matchType: cur.matchType, series: `${cur.name} ${series}`, t1, t2 });
+  if (!format) return null;
+  const base: Match = {
+    id: cur.id,
+    format,
+    state: stateFrom(cur),
+    series,
+    startTime: toIso(cur.dateTimeGMT || ""),
+    status: cur.status || "",
+    teams: [{ name: cleanTeamName(t1) }, { name: cleanTeamName(t2) }],
+    providerType: cur.matchType,
+  };
+  return withInnings(base, cur);
 }
 
 function toState(ms: string): MatchState {
@@ -161,6 +276,7 @@ function short(name: string): string | undefined {
 function normaliseScore(raw: RawScore): Match | null {
   const format = classify(raw);
   if (!format) return null;
+  if (format === "First-class" && raw.ms === "result" && looksOneDayFromScores(raw.status, [raw.t1s, raw.t2s])) return null;
   return {
     id: raw.id,
     format,
@@ -172,6 +288,7 @@ function normaliseScore(raw: RawScore): Match | null {
       { name: cleanTeamName(raw.t1), short: short(raw.t1), score: raw.t1s || undefined },
       { name: cleanTeamName(raw.t2), short: short(raw.t2), score: raw.t2s || undefined },
     ],
+    providerType: raw.matchType,
   };
 }
 
@@ -179,13 +296,48 @@ function normaliseScore(raw: RawScore): Match | null {
 
 export async function getMatches(): Promise<Result<Match[]>> {
   const demo = !apiKey();
-  try {
-    const raw = demo ? mockScores() : await cachedScores();
-    const data = raw.map(normaliseScore).filter((m): m is Match => m !== null);
-    return { data, demo };
-  } catch (e) {
+  if (demo) {
+    return { data: mockScores().map(normaliseScore).filter((m): m is Match => m !== null), demo };
+  }
+
+  // Two calls, each cached. If one fails we still show what the other gives us.
+  const [list, current] = await Promise.allSettled([cachedScores(), cachedCurrent()]);
+  if (list.status === "rejected" && current.status === "rejected") {
+    const e = list.reason;
     return { data: [], demo, error: e instanceof Error ? e.message : "Could not load matches" };
   }
+
+  const currentById = new Map((current.status === "fulfilled" ? current.value : []).map((c) => [c.id, c]));
+  const data: Match[] = [];
+  const seen = new Set<string>();
+
+  for (const raw of list.status === "fulfilled" ? list.value : []) {
+    seen.add(raw.id);
+    const match = normaliseScore(raw);
+    if (!match) continue;
+    const cur = currentById.get(raw.id);
+    const merged = cur ? withInnings(match, cur) : match;
+    if (merged) data.push(merged);
+  }
+
+  // Matches that are in currentMatches but not (yet) in the fixtures list.
+  for (const cur of currentById.values()) {
+    if (seen.has(cur.id)) continue;
+    const match = fromCurrent(cur);
+    if (match) data.push(match);
+  }
+
+  // Finished multi-day matches: store their innings while we have them, and fill them
+  // back in once currentMatches has dropped the match.
+  await Promise.all(
+    data
+      .filter((m) => m.state === "result" && m.format !== "ODI")
+      .map(async (m) => {
+        const stored = await rememberedTeams(m.id, currentById.has(m.id) ? m.teams : undefined);
+        if (stored && !currentById.has(m.id)) m.teams = stored;
+      }),
+  );
+  return { data, demo };
 }
 
 const byStart = (a: Match, b: Match) => a.startTime.localeCompare(b.startTime);
