@@ -19,6 +19,7 @@ export type Match = {
   startTime: string; // ISO string (UTC)
   status: string; // e.g. "New Zealand won by 5 wickets"
   teams: [TeamScore, TeamScore];
+  providerType?: string; // the data provider's own match type, for debugging filters
 };
 
 export type BattingRow = {
