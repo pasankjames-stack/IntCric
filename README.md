@@ -1,0 +1,84 @@
+# IntCric
+
+A mobile-first web app for following **men's Test, ODI and first-class cricket** from the
+12 Test-playing nations, with live scorecards, fixtures, results and a news hub.
+
+Built with Next.js (App Router), TypeScript and Tailwind CSS. It's installable as a PWA,
+so you can add it to your phone's home screen.
+
+## What it shows
+
+- **Live**: matches in progress, with favourite teams pinned to the top. Refreshes every 60s while open.
+- **Fixtures**: the next 7 days, in New Zealand time (Pacific/Auckland).
+- **Results**: the last 7 days.
+- **Match**: the full scorecard (batting, bowling, fall of wickets when available).
+- **News**: headlines from public cricket RSS feeds, filtered to Test and ODI stories about Test nations.
+- **Teams**: one page per Test nation with its matches and news.
+
+Scope:
+
+- Tests and first-class matches are shown only when they involve the Test nations or their domestic first-class competitions.
+- ODIs are shown when at least one side is a Test nation.
+- T20s and women's cricket are filtered out.
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env.local   # then add your key (optional, see below)
+npm run dev                  # http://localhost:3000
+```
+
+### Environment variables
+
+| Name              | Required | What it is                                                  |
+| ----------------- | -------- | ----------------------------------------------------------- |
+| `CRICKET_API_KEY` | No       | API key from [cricketdata.org](https://cricketdata.org/). Without it the app uses built-in **mock data** and shows a "Demo data" badge. |
+
+The key is only ever read on the server (in `lib/cricket.ts`, called from route handlers and
+server components). It is never sent to the browser.
+
+### Staying inside the free tier
+
+CricketData's free plan allows about **100 requests a day**, so the app caches on the server:
+
+| Data                    | Cache       |
+| ----------------------- | ----------- |
+| Match list (live, fixtures, results) | 60 seconds  |
+| Live scorecard          | 60 seconds  |
+| Finished scorecard      | 24 hours    |
+| News feeds              | 30 minutes  |
+
+The cache is shared by everyone using the app, and it only refreshes when someone opens a page.
+If the daily limit is hit, the app keeps showing the last data it fetched.
+
+## Deploying to Vercel
+
+1. Push this repo to GitHub (the `main` branch).
+2. Go to [vercel.com/new](https://vercel.com/new), sign in with GitHub and **Import** the repo.
+   Vercel detects Next.js automatically, so leave the build settings as they are.
+3. Under **Environment Variables**, add `CRICKET_API_KEY` with your key.
+4. Click **Deploy**. From then on, every push to `main` redeploys automatically.
+
+If you add or change the key later, go to **Project → Settings → Environment Variables**, then
+**Deployments → ⋯ → Redeploy**.
+
+## Project layout
+
+```
+app/            pages and API routes (one folder per page)
+components/     UI components (one per file)
+lib/cricket.ts  the ONLY place that talks to the cricket API (swap providers here)
+lib/news.ts     news feeds and filtering
+lib/teams.ts    the Test nations and their name variants
+lib/competitions.ts  domestic first-class competitions to include
+lib/mock.ts     mock data used when there's no API key
+public/icons/   PWA icons
+```
+
+Common edits:
+
+- **Default favourite teams**: `lib/favourites.ts`
+- **Add or remove a first-class competition**: `lib/competitions.ts`
+- **Add a news feed**: `lib/news.ts` (the `FEEDS` list)
+- **Cache times**: the constants at the top of `lib/cricket.ts`
