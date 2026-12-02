@@ -17,7 +17,7 @@ export default function BottomNav() {
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-800 bg-slate-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-800 bg-black pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-2xl">
         {TABS.map((t) => (
           <li key={t.href} className="flex-1">
@@ -25,7 +25,7 @@ export default function BottomNav() {
               href={t.href}
               aria-current={isActive(t.href) ? "page" : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium ${
-                isActive(t.href) ? "text-emerald-400" : "text-slate-400"
+                isActive(t.href) ? "text-white" : "text-neutral-500"
               }`}
             >
               <NavIcon name={t.icon} />

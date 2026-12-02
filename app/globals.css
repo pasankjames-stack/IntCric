@@ -1,11 +1,19 @@
 @import "tailwindcss";
 
+/* Black and white, like the BLACKCAPS. */
 :root {
   color-scheme: dark;
 }
 
+html,
 body {
-  background: #020617; /* slate-950 */
-  color: #f1f5f9; /* slate-100 */
+  background: #000;
+  color: #fff;
+}
+
+body {
   -webkit-tap-highlight-color: transparent;
+  /* Stops iOS from bumping font sizes when the screen rotates. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }

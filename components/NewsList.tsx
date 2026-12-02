@@ -25,7 +25,7 @@ export default function NewsList({ items, showToggle = true }: { items: NewsItem
               type="button"
               onClick={() => setMine(o.value)}
               className={`min-h-10 rounded-full px-4 text-sm font-semibold ${
-                mine === o.value ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"
+                mine === o.value ? "bg-white text-black" : "bg-neutral-800 text-neutral-300"
               }`}
             >
               {o.label}

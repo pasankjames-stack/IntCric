@@ -14,7 +14,7 @@ export default function FormatFilter({ value, onChange }: { value: FormatChoice;
           type="button"
           onClick={() => onChange(c)}
           className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${
-            value === c ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"
+            value === c ? "bg-white text-black" : "bg-neutral-800 text-neutral-300"
           }`}
         >
           {c}

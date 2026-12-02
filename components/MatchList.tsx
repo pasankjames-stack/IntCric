@@ -49,7 +49,7 @@ export default function MatchList({ matches, emptyText, groupByDay = false, show
 function Section({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <section className="mb-6">
-      {title && <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-400">{title}</h2>}
+      {title && <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-400">{title}</h2>}
       {children}
     </section>
   );
@@ -75,7 +75,7 @@ function Cards({ matches, favourites, groupByDay }: { matches: Match[]; favourit
     <div className="space-y-5">
       {[...days.entries()].map(([day, list]) => (
         <div key={day}>
-          <h3 className="mb-2 text-base font-semibold text-slate-200">{day}</h3>
+          <h3 className="mb-2 text-base font-semibold text-neutral-200">{day}</h3>
           <div className="space-y-3">
             {list.map((m) => (
               <MatchCard key={m.id} match={m} favourites={favourites} timeOnly />

@@ -1,9 +1,9 @@
 import type { Format } from "@/lib/types";
 
 const STYLES: Record<Format, string> = {
-  Test: "bg-slate-100 text-slate-900",
-  ODI: "bg-sky-500/20 text-sky-300",
-  "First-class": "bg-violet-500/20 text-violet-300",
+  Test: "bg-white text-black",
+  ODI: "ring-1 ring-inset ring-white text-white",
+  "First-class": "bg-neutral-700 text-neutral-200",
 };
 
 export default function FormatBadge({ format }: { format: Format }) {
