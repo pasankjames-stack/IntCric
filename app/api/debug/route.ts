@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const rows = q ? info.rows.filter((r) => `${r.name} ${r.id}`.toLowerCase().includes(q)) : info.rows;
   const series = q ? info.series.filter((x) => x.name.toLowerCase().includes(q)) : info.series;
   return NextResponse.json(
-    { error: info.error, count: rows.length, rows, seriesCount: series.length, series },
+    { error: info.error, usage: info.usage, count: rows.length, rows, seriesCount: series.length, series },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

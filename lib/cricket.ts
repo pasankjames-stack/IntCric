@@ -98,7 +98,14 @@ export type RawScorecard = {
 
 // ---- Fetching ----
 
+// Every response also carries "info" with today's request count and the daily limit.
+type ApiInfo = { hitsToday?: number; hitsUsed?: number; hitsLimit?: number };
+
 async function callApi<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+  return (await callApiWithInfo<T>(path, params)).data;
+}
+
+async function callApiWithInfo<T>(path: string, params: Record<string, string> = {}): Promise<{ data: T; info?: ApiInfo }> {
   const key = apiKey();
   if (!key) throw new Error("No API key");
   const qs = new URLSearchParams({ apikey: key, ...params });
@@ -108,18 +115,38 @@ async function callApi<T>(path: string, params: Record<string, string> = {}): Pr
   // The API returns 200 with status "failure" for things like the daily limit.
   // Throwing here means the cache keeps serving the last good data.
   if (json.status !== "success") throw new Error(json.reason || "Cricket API request failed");
-  return json.data as T;
+  return { data: json.data as T, info: json.info };
 }
 
 const cachedScores = unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cricScore"], {
   revalidate: FIXTURES_CACHE,
 });
 
-const cachedCurrent = unstable_cache(
-  () => callApi<RawScorecard[]>("currentMatches", { offset: "0" }),
-  ["currentMatches"],
+// Keeps the response's "info" too, which is where the daily usage figures come from.
+const cachedCurrentWithInfo = unstable_cache(
+  () => callApiWithInfo<RawScorecard[]>("currentMatches", { offset: "0" }),
+  ["currentMatches-info"],
   { revalidate: CURRENT_CACHE },
 );
+
+const cachedCurrent = async () => (await cachedCurrentWithInfo()).data;
+
+export type ApiUsage = { used: number; limit: number };
+
+// Today's API usage, as reported with the latest live-scores response (at most a
+// minute old). Costs no extra requests. undefined in demo mode or if not reported.
+export async function getApiUsage(): Promise<ApiUsage | undefined> {
+  if (!apiKey()) return undefined;
+  try {
+    const { info } = await cachedCurrentWithInfo();
+    const used = Number(info?.hitsToday ?? info?.hitsUsed);
+    const limit = Number(info?.hitsLimit);
+    if (!Number.isFinite(used)) return undefined;
+    return { used, limit: Number.isFinite(limit) && limit > 0 ? limit : 100 };
+  } catch {
+    return undefined;
+  }
+}
 
 const scorecardPath = () => (fullScorecard() ? "match_scorecard" : "match_info");
 
@@ -729,8 +756,9 @@ export type DebugRow = {
 
 export type DebugSeries = { id: string; name: string; startDate?: string; tests?: number; odis?: number; used: string };
 
-export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[]; series: DebugSeries[] }> {
+export async function getDebugInfo(): Promise<{ error?: string; usage?: ApiInfo; rows: DebugRow[]; series: DebugSeries[] }> {
   if (!apiKey()) return { error: "No API key set (demo mode)", rows: [], series: [] };
+  const usage = await cachedCurrentWithInfo().then((r) => r.info, () => undefined);
   const pages = await Promise.allSettled(Array.from({ length: SERIES_PAGES }, (_, i) => cachedSeriesPage(String(i * 25))));
   const series: DebugSeries[] = pages
     .flatMap((p) => (p.status === "fulfilled" && Array.isArray(p.value) ? p.value : []))
@@ -767,5 +795,5 @@ export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[]
       decision: !format ? "dropped: not a men's Test/ODI/first-class match" : shown.has(cur.id) ? `kept as ${format}` : "dropped: looks like a one-day game",
     });
   }
-  return { error: errors.join("; ") || undefined, rows, series };
+  return { error: errors.join("; ") || undefined, usage, rows, series };
 }
