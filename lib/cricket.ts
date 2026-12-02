@@ -17,10 +17,13 @@ import { DAY_MS } from "./time";
 
 // ---- Cache times (seconds). Free tier is ~100 requests/day, so be careful. ----
 // "currentMatches" gives live and just-finished matches with every innings, so it drives
-// the live scores. "cricScore" is the full fixtures/results list and changes slowly.
-const CURRENT_CACHE = 60;
-const FIXTURES_CACHE = 10 * 60;
-const LIVE_SCORECARD_CACHE = 60;
+// the live scores. "cricScore" is the full fixtures/results list and changes slowly, so it
+// only refreshes every 8 hours (live scores and results still come from currentMatches).
+// Live scores refresh every 2 minutes (pages auto-refresh at the same pace). Change
+// both this and LIVE_REFRESH_SECONDS in app/page.tsx together.
+const CURRENT_CACHE = 120;
+const FIXTURES_CACHE = 8 * 60 * 60;
+const LIVE_SCORECARD_CACHE = 120;
 const FINISHED_SCORECARD_CACHE = 24 * 60 * 60;
 
 // CRICKET_API_BASE is only for testing against a fake server.
@@ -108,14 +111,89 @@ async function callApi<T>(path: string, params: Record<string, string> = {}): Pr
 async function callApiWithInfo<T>(path: string, params: Record<string, string> = {}): Promise<{ data: T; info?: ApiInfo }> {
   const key = apiKey();
   if (!key) throw new Error("No API key");
+  // CricketData blocks the key for a while after too many requests. Don't keep knocking.
+  if (await isBlocked()) throw new Error(BLOCKED_MESSAGE);
   const qs = new URLSearchParams({ apikey: key, ...params });
   const res = await fetch(`${API_BASE}/${path}?${qs}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Cricket API error ${res.status}`);
   const json = await res.json();
   // The API returns 200 with status "failure" for things like the daily limit.
   // Throwing here means the cache keeps serving the last good data.
-  if (json.status !== "success") throw new Error(json.reason || "Cricket API request failed");
+  if (json.status !== "success") {
+    const reason = String(json.reason || "Cricket API request failed");
+    if (/block|limit|exceed|hits/i.test(reason)) {
+      await markBlocked();
+      throw new Error(BLOCKED_MESSAGE);
+    }
+    throw new Error(reason);
+  }
   return { data: json.data as T, info: json.info };
+}
+
+// ---- Protecting the free plan ----
+
+const BLOCK_MINUTES = 15;
+const BLOCKED_MESSAGE = "CricketData has paused requests for a few minutes (too many, or today's limit reached). Showing the last saved data.";
+
+// A tiny write-once store in the server cache (shared by all visitors, no API cost).
+// Reading without a value returns what was stored, or undefined.
+async function stored<T>(key: string[], ttlSeconds: number, value?: T): Promise<T | undefined> {
+  try {
+    return await unstable_cache(
+      async () => {
+        if (value === undefined) throw new Error("nothing stored");
+        return value;
+      },
+      key,
+      { revalidate: ttlSeconds },
+    )();
+  } catch {
+    return undefined;
+  }
+}
+
+let blockedUntilHere = 0; // fast path for this server instance
+const blockWindow = () => Math.floor(Date.now() / (BLOCK_MINUTES * 60_000));
+
+async function isBlocked(): Promise<boolean> {
+  if (Date.now() < blockedUntilHere) return true;
+  const w = blockWindow();
+  const untils = await Promise.all([w, w - 1].map((x) => stored<number>(["api-blocked", String(x)], BLOCK_MINUTES * 120)));
+  const until = Math.max(0, ...untils.map((u) => u ?? 0));
+  if (until > Date.now()) blockedUntilHere = until;
+  return until > Date.now();
+}
+
+async function markBlocked(): Promise<void> {
+  blockedUntilHere = Date.now() + BLOCK_MINUTES * 60_000;
+  await stored(["api-blocked", String(blockWindow())], BLOCK_MINUTES * 120, blockedUntilHere);
+}
+
+// Each page load may make at most this many *new* requests for slow-changing data
+// (series lists, older results, unlabelled matches). Everything fetched is stored, so
+// long lists fill in over a few visits instead of in one burst.
+const NEW_REQUESTS_PER_LOAD = 3;
+type Budget = { left: number };
+const newBudget = (): Budget => ({ left: NEW_REQUESTS_PER_LOAD });
+
+// Stored data for the current period; otherwise fetch it if the budget allows; otherwise
+// fall back to the previous period's copy so nothing disappears while refreshing.
+async function budgeted<T>(name: string, id: string, periodSeconds: number, budget: Budget, fetcher: () => Promise<T>): Promise<T | undefined> {
+  const period = Math.floor(Date.now() / (periodSeconds * 1000));
+  const ttl = periodSeconds * 2;
+  const current = await stored<T>([name, id, String(period)], ttl);
+  if (current !== undefined) return current;
+  if (budget.left > 0) {
+    budget.left--;
+    try {
+      const value = await fetcher();
+      await stored([name, id, String(period)], ttl, value);
+      return value;
+    } catch {
+      // fall through to the previous copy
+    }
+  }
+  return stored<T>([name, id, String(period - 1)], ttl);
 }
 
 const cachedScores = unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cricScore"], {
@@ -157,19 +235,14 @@ const cachedLiveScorecard = unstable_cache(
 );
 
 // Looked up once a day for matches with a blank match type, to read the full name.
-const cachedTypeInfo = unstable_cache(
-  (id: string) => callApi<RawScorecard>("match_info", { id }),
-  ["type-info"],
-  { revalidate: 24 * 60 * 60 },
-);
-
-async function resolveBlankFormat(raw: RawScore, cur?: RawScorecard): Promise<Format | null> {
+async function resolveBlankFormat(raw: RawScore, cur?: RawScorecard, budget: Budget = { left: 0 }): Promise<Format | null> {
   const fromNames = formatFromName(`${raw.series ?? ""} ${cur?.name ?? ""}`, raw.t1, raw.t2);
   if (fromNames !== undefined) return fromNames;
   const fromScores = formatFromScores([raw.t1s, raw.t2s], raw.ms === "result", raw.t1, raw.t2);
   if (fromScores) return fromScores;
   try {
-    const info = await cachedTypeInfo(raw.id);
+    const info = await budgeted("type-info", raw.id, 24 * 60 * 60, budget, () => callApi<RawScorecard>("match_info", { id: raw.id }));
+    if (!info) return null;
     const type = (info.matchType || "").toLowerCase();
     if (type) return classify({ matchType: type, series: raw.series, t1: raw.t1, t2: raw.t2 });
     return formatFromName(info.name || "", raw.t1, raw.t2) ?? null;
@@ -180,39 +253,30 @@ async function resolveBlankFormat(raw: RawScore, cur?: RawScorecard): Promise<Fo
 
 // Fill in every innings for finished matches that only have the latest score (or no
 // score at all, e.g. older results from the series lists). One match_info request per
-// match, once: the result is remembered. To protect the free plan's daily limit, at most
-// FILL_PER_LOAD new lookups happen per page load; the rest fill in on later visits.
-const FILL_PER_LOAD = 8;
-
+// match, once: the result is remembered. Only a few new lookups happen per page load
+// (see NEW_REQUESTS_PER_LOAD); the rest fill in on later visits.
 async function fillMissingInnings(matches: Match[]): Promise<Match[]> {
-  let budget = FILL_PER_LOAD;
-  const out: Match[] = [];
-  for (const m of matches) {
-    const needs = m.state === "result" && !m.allInnings && (m.format !== "ODI" || m.teams.every((t) => !t.score));
-    if (!needs) {
-      out.push(m);
-      continue;
-    }
-    const stored = await rememberedTeams(m.id);
-    if (stored) {
-      out.push({ ...m, teams: stored, allInnings: true });
-      continue;
-    }
-    if (budget <= 0) {
-      out.push(m);
-      continue;
-    }
-    budget--;
-    try {
-      const info = await callApi<RawScorecard>("match_info", { id: m.id });
-      const filled = withInnings(m, info);
-      if (filled && filled.allInnings) await rememberedTeams(m.id, filled.teams);
-      if (filled) out.push({ ...filled, status: info.status || m.status });
-    } catch {
-      out.push(m); // e.g. daily limit reached: try again on a later visit
-    }
-  }
-  return out;
+  const needs = (m: Match) => m.state === "result" && !m.allInnings && (m.format !== "ODI" || m.teams.every((t) => !t.score));
+  const storedTeams = await Promise.all(matches.map((m) => (needs(m) ? rememberedTeams(m.id) : undefined)));
+  const budget = newBudget();
+  const filled = await Promise.all(
+    matches.map(async (m, i) => {
+      if (!needs(m)) return m;
+      const teams = storedTeams[i];
+      if (teams) return { ...m, teams, allInnings: true };
+      if (budget.left <= 0) return m;
+      budget.left--;
+      try {
+        const info = await callApi<RawScorecard>("match_info", { id: m.id });
+        const result = withInnings(m, info);
+        if (result && result.allInnings) await rememberedTeams(m.id, result.teams);
+        return result ? { ...result, status: info.status || m.status } : null;
+      } catch {
+        return m; // e.g. blocked or limit reached: try again on a later visit
+      }
+    }),
+  );
+  return filled.filter((m): m is Match => m !== null);
 }
 
 const cachedFinishedScorecard = unstable_cache(
@@ -438,17 +502,11 @@ const SERIES_INFO_CACHE = 48 * 60 * 60;
 type RawSeries = { id: string; name: string; startDate?: string; endDate?: string; odi?: number; t20?: number; test?: number };
 type RawSeriesInfo = { matchList?: (RawScorecard & { date?: string })[] };
 
-const cachedSeriesPage = unstable_cache(
-  (offset: string) => callApi<RawSeries[]>("series", { offset }),
-  ["series-list"],
-  { revalidate: SERIES_LIST_CACHE },
-);
+const seriesPage = (offset: string, budget: Budget) =>
+  budgeted("series-list", offset, SERIES_LIST_CACHE, budget, () => callApi<RawSeries[]>("series", { offset }));
 
-const cachedSeriesInfo = unstable_cache(
-  (id: string) => callApi<RawSeriesInfo>("series_info", { id }),
-  ["series-info"],
-  { revalidate: SERIES_INFO_CACHE },
-);
+const seriesInfo = (id: string, budget: Budget) =>
+  budgeted("series-info", id, SERIES_INFO_CACHE, budget, () => callApi<RawSeriesInfo>("series_info", { id }));
 
 const NOT_FOR_US = /\bu-?19\b|under-?19|softball|legends|masters|veterans/i;
 
@@ -505,13 +563,11 @@ function fromSeriesMatch(m: RawScorecard & { date?: string }, seriesName: string
   };
 }
 
-async function relevantSeries(): Promise<(RawSeries & { kind: string })[]> {
-  const pages = await Promise.allSettled(
-    Array.from({ length: SERIES_PAGES }, (_, i) => cachedSeriesPage(String(i * 25))),
-  );
+async function relevantSeries(budget: Budget): Promise<(RawSeries & { kind: string })[]> {
+  const pages = await Promise.all(Array.from({ length: SERIES_PAGES }, (_, i) => seriesPage(String(i * 25), budget)));
   const seen = new Set<string>();
   const list = pages
-    .flatMap((p) => (p.status === "fulfilled" && Array.isArray(p.value) ? p.value : []))
+    .flatMap((p) => (Array.isArray(p) ? p : []))
     .filter((s) => !seen.has(s.id) && seen.add(s.id))
     .map((s) => ({ ...s, kind: seriesKind(s) }))
     .filter((s): s is RawSeries & { kind: "international" | "first-class" } => s.kind !== null);
@@ -519,13 +575,11 @@ async function relevantSeries(): Promise<(RawSeries & { kind: string })[]> {
   return list.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "international" ? -1 : 1)).slice(0, MAX_SERIES);
 }
 
-async function loadSchedule(): Promise<Match[]> {
-  const series = await relevantSeries();
-  const infos = await Promise.allSettled(series.map((s) => cachedSeriesInfo(s.id)));
-  return infos.flatMap((r, i) =>
-    r.status === "fulfilled"
-      ? (r.value.matchList || []).map((m) => fromSeriesMatch(m, series[i].name)).filter((m): m is Match => m !== null)
-      : [],
+async function loadSchedule(budget: Budget): Promise<Match[]> {
+  const series = await relevantSeries(budget);
+  const infos = await Promise.all(series.map((s) => seriesInfo(s.id, budget)));
+  return infos.flatMap((info, i) =>
+    (info?.matchList || []).map((m) => fromSeriesMatch(m, series[i].name)).filter((m): m is Match => m !== null),
   );
 }
 
@@ -551,12 +605,13 @@ export async function getMatches({ withSchedule = false } = {}): Promise<Result<
   const seen = new Set<string>();
 
   const rawList = list.status === "fulfilled" ? list.value : [];
+  const budget = newBudget();
   // Blank match types: work out the format (may cost one cached lookup per match).
   const blankFormats = new Map<string, Format | null>(
     await Promise.all(
       rawList
         .filter((raw) => !classify(raw) && isBlankCandidate(raw))
-        .map(async (raw) => [raw.id, await resolveBlankFormat(raw, currentById.get(raw.id))] as const),
+        .map(async (raw) => [raw.id, await resolveBlankFormat(raw, currentById.get(raw.id), budget)] as const),
     ),
   );
 
@@ -594,7 +649,7 @@ export async function getMatches({ withSchedule = false } = {}): Promise<Result<
     // Live/recent data wins; schedule entries only fill gaps, without duplicates.
     const known = new Set([...data.map((m) => m.id), ...data.map(matchKey)]);
     try {
-      for (const m of await loadSchedule()) {
+      for (const m of await loadSchedule(budget)) {
         if (!known.has(m.id) && !known.has(matchKey(m))) {
           known.add(m.id);
           known.add(matchKey(m));
@@ -652,11 +707,18 @@ export async function getScorecard(id: string): Promise<Result<Scorecard | null>
     if (demo) {
       raw = mockScorecard(id);
     } else {
-      // Use the cached match list (no extra API call) to decide how long to cache.
-      const list = await getMatches();
-      const known = list.data.find((m) => m.id === id);
-      const finished = !known || known.state === "result";
-      raw = finished ? await cachedFinishedScorecard(id, scorecardPath()) : await cachedLiveScorecard(id, scorecardPath());
+      // On the free plan the live feed already has every innings for live and just-finished
+      // matches, so use that (no extra request). Otherwise look the match up.
+      const current = fullScorecard() ? undefined : (await cachedCurrent().catch(() => [])).find((c) => c.id === id);
+      if (current) {
+        raw = current;
+      } else {
+        // Use the cached match list (no extra API call) to decide how long to cache.
+        const list = await getMatches();
+        const known = list.data.find((m) => m.id === id);
+        const finished = !known || known.state === "result";
+        raw = finished ? await cachedFinishedScorecard(id, scorecardPath()) : await cachedLiveScorecard(id, scorecardPath());
+      }
     }
     return { data: raw ? normaliseScorecard(raw) : null, demo };
   } catch (e) {
@@ -759,9 +821,9 @@ export type DebugSeries = { id: string; name: string; startDate?: string; tests?
 export async function getDebugInfo(): Promise<{ error?: string; usage?: ApiInfo; rows: DebugRow[]; series: DebugSeries[] }> {
   if (!apiKey()) return { error: "No API key set (demo mode)", rows: [], series: [] };
   const usage = await cachedCurrentWithInfo().then((r) => r.info, () => undefined);
-  const pages = await Promise.allSettled(Array.from({ length: SERIES_PAGES }, (_, i) => cachedSeriesPage(String(i * 25))));
+  const pages = await Promise.all(Array.from({ length: SERIES_PAGES }, (_, i) => seriesPage(String(i * 25), { left: SERIES_PAGES })));
   const series: DebugSeries[] = pages
-    .flatMap((p) => (p.status === "fulfilled" && Array.isArray(p.value) ? p.value : []))
+    .flatMap((p) => (Array.isArray(p) ? p : []))
     .map((x) => ({ id: x.id, name: x.name, startDate: x.startDate, tests: x.test, odis: x.odi, used: seriesKind(x) ?? "no" }));
   const [list, current] = await Promise.allSettled([cachedScores(), cachedCurrent()]);
   const errors = [list, current].filter((r) => r.status === "rejected").map((r) => String((r as PromiseRejectedResult).reason));
@@ -769,7 +831,7 @@ export async function getDebugInfo(): Promise<{ error?: string; usage?: ApiInfo;
   const rows: DebugRow[] = [];
 
   for (const raw of list.status === "fulfilled" ? list.value : []) {
-    const format = classify(raw) ?? (isBlankCandidate(raw) ? await resolveBlankFormat(raw) : null);
+    const format = classify(raw) ?? (isBlankCandidate(raw) ? await resolveBlankFormat(raw, undefined, { left: 0 }) : null);
     rows.push({
       source: "cricScore",
       id: raw.id,

@@ -7,16 +7,19 @@ import UsageMeter from "@/components/UsageMeter";
 
 export const dynamic = "force-dynamic";
 
+// How often the page refreshes while open. Each refresh can cost 1 API request.
+const LIVE_REFRESH_SECONDS = 120;
+
 export default async function LivePage() {
   const [{ data, demo, error }, usage] = await Promise.all([getLiveMatches(), getApiUsage()]);
   return (
     <>
-      <LiveRefresher seconds={60} />
+      <LiveRefresher seconds={LIVE_REFRESH_SECONDS} />
       <PageHeader
         title="Live"
         subtitle={
           <>
-            Updates every minute
+            Updates every 2 minutes
             {usage && (
               <>
                 {" · "}

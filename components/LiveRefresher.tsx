@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 // Re-fetches the page's server data every `seconds` while the tab is visible.
 // The server cache means this doesn't cost an API request every time.
-export default function LiveRefresher({ seconds = 60 }: { seconds?: number }) {
+export default function LiveRefresher({ seconds = 120 }: { seconds?: number }) {
   const router = useRouter();
 
   useEffect(() => {

@@ -29,7 +29,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      {live && <LiveRefresher seconds={60} />}
+      {live && <LiveRefresher seconds={120} />}
       <Link href="/" className="mb-2 inline-flex min-h-10 items-center text-sm text-neutral-600">
         ← Back
       </Link>
@@ -73,7 +73,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <FullScorecardLink query={`${teams.map((t) => t.name).join(" vs ")} ${title}`} />
       )}
 
-      {live && <p className="mt-4 text-center text-xs text-neutral-500">Scorecard refreshes every minute.</p>}
+      {live && <p className="mt-4 text-center text-xs text-neutral-500">Scores refresh every 2 minutes.</p>}
     </>
   );
 }
