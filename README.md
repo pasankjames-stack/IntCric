@@ -48,15 +48,15 @@ CricketData's free plan allows about **100 requests a day**, so the app caches o
 | Data                    | Cache       |
 | ----------------------- | ----------- |
 | Live scores, every innings (`currentMatches`) | 60 seconds  |
-| Fixtures and results list (`cricScore`) | 10 minutes  |
+| Fixtures and results list (`cricScore`) | 8 hours     |
 | Series lists (`series`, 4 pages) | 24 hours |
 | Each relevant series or season (`series_info`, up to 25) | 48 hours |
 | Live scorecard          | 60 seconds  |
 | Finished scorecard      | 24 hours    |
 | News feeds              | 30 minutes  |
 
-That's roughly 1 request a minute while the app is open, plus about 15–20 a day for the
-4-month fixture list, so around 75–80 minutes of use a day on the free plan.
+That's roughly 1 request a minute while the Live page is open, plus a handful a day for the
+fixtures and results lists, so around 85–90 minutes of watching live scores a day on the free plan.
 
 Finished Test and first-class matches keep all their innings: the app remembers them in the
 server cache, because the live feed drops a match a day or two after it ends. If a result

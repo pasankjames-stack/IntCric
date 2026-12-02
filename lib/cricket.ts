@@ -17,9 +17,10 @@ import { DAY_MS } from "./time";
 
 // ---- Cache times (seconds). Free tier is ~100 requests/day, so be careful. ----
 // "currentMatches" gives live and just-finished matches with every innings, so it drives
-// the live scores. "cricScore" is the full fixtures/results list and changes slowly.
+// the live scores. "cricScore" is the full fixtures/results list and changes slowly, so it
+// only refreshes every 8 hours (live scores and results still come from currentMatches).
 const CURRENT_CACHE = 60;
-const FIXTURES_CACHE = 10 * 60;
+const FIXTURES_CACHE = 8 * 60 * 60;
 const LIVE_SCORECARD_CACHE = 60;
 const FINISHED_SCORECARD_CACHE = 24 * 60 * 60;
 
