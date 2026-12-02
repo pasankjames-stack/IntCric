@@ -8,7 +8,7 @@ so you can add it to your phone's home screen.
 
 ## What it shows
 
-- **Live**: matches in progress, with favourite teams pinned to the top. Refreshes every 2 minutes while open.
+- **Live**: the top 3 matches in progress (Tests first, then ODIs, then first-class; favourite teams first within each), with a button to show all of them, then the latest headline with its photo. Refreshes every 2 minutes while open.
 - **Fixtures**: the next 4 months, in New Zealand time (Pacific/Auckland).
 - **Results**: the last 14 days.
 - **Match**: innings totals on the free plan; the full scorecard (batting, bowling, fall of wickets) on a paid plan.
