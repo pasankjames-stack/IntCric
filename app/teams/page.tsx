@@ -11,7 +11,7 @@ export default function TeamsPage() {
           <TeamListItem key={t.slug} team={t} />
         ))}
       </ul>
-      <p className="mt-6 text-center text-xs text-slate-500">Favourites are saved on this device.</p>
+      <p className="mt-6 text-center text-xs text-neutral-500">Favourites are saved on this device.</p>
     </>
   );
 }

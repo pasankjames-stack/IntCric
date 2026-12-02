@@ -26,7 +26,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <Link href="/teams" className="mb-2 inline-flex min-h-10 items-center text-sm text-slate-400">
+      <Link href="/teams" className="mb-2 inline-flex min-h-10 items-center text-sm text-neutral-400">
         ← Teams
       </Link>
       <header className="mb-5 flex items-center justify-between gap-3">
@@ -40,12 +40,12 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
         </div>
       </header>
 
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-400">Matches</h2>
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-400">Matches</h2>
       <div className="mb-8">
         <MatchList matches={mine} showFilter={false} pinFavourites={false} emptyText={`No ${team.name} matches this week.`} />
       </div>
 
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-400">News</h2>
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-400">News</h2>
       <NewsList items={news.data} showToggle={false} />
     </>
   );
