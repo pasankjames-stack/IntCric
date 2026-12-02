@@ -13,14 +13,15 @@ type Props = {
   emptyText: string;
   groupByDay?: boolean; // used on Fixtures
   showFilter?: boolean;
+  pinFavourites?: boolean; // off on team pages
 };
 
-export default function MatchList({ matches, emptyText, groupByDay = false, showFilter = true }: Props) {
+export default function MatchList({ matches, emptyText, groupByDay = false, showFilter = true, pinFavourites = true }: Props) {
   const [format, setFormat] = useState<FormatChoice>("All");
   const { favourites } = useFavourites();
 
   const filtered = matches.filter((m) => format === "All" || m.format === format);
-  const isFav = (m: Match) => m.teams.some((t) => favourites.includes(t.name));
+  const isFav = (m: Match) => pinFavourites && m.teams.some((t) => favourites.includes(t.name));
   const pinned = filtered.filter(isFav);
   const rest = filtered.filter((m) => !isFav(m));
 
@@ -77,7 +78,7 @@ function Cards({ matches, favourites, groupByDay }: { matches: Match[]; favourit
           <h3 className="mb-2 text-base font-semibold text-slate-200">{day}</h3>
           <div className="space-y-3">
             {list.map((m) => (
-              <MatchCard key={m.id} match={m} favourites={favourites} />
+              <MatchCard key={m.id} match={m} favourites={favourites} timeOnly />
             ))}
           </div>
         </div>

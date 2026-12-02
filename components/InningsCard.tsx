@@ -8,8 +8,8 @@ export default function InningsCard({ innings, open }: { innings: Innings; open:
   return (
     <details open={open} className="group rounded-2xl border border-slate-800 bg-slate-900">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4">
-        <span className="font-semibold">{innings.title}</span>
-        <span className="flex items-center gap-2">
+        <span className="min-w-0 font-semibold">{innings.title}</span>
+        <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">
           {innings.total && <span className="text-lg font-bold tabular-nums">{innings.total}</span>}
           <span className="text-slate-500 transition group-open:rotate-180">▾</span>
         </span>

@@ -1,11 +1,18 @@
 import Link from "next/link";
 import type { Match } from "@/lib/types";
-import { formatDateTime } from "@/lib/time";
+import { formatDateTime, formatTime } from "@/lib/time";
 import FormatBadge from "./FormatBadge";
 import LiveDot from "./LiveDot";
 import TeamRow from "./TeamRow";
 
-export default function MatchCard({ match, favourites = [] }: { match: Match; favourites?: string[] }) {
+type Props = {
+  match: Match;
+  favourites?: string[];
+  timeOnly?: boolean; // on Fixtures the day is already in the heading
+};
+
+export default function MatchCard({ match, favourites = [], timeOnly = false }: Props) {
+  const when = (timeOnly ? formatTime(match.startTime) : formatDateTime(match.startTime)) + " NZT";
   return (
     <Link
       href={`/match/${match.id}`}
@@ -26,7 +33,7 @@ export default function MatchCard({ match, favourites = [] }: { match: Match; fa
       </div>
 
       <p className={`mt-3 text-sm ${match.state === "live" ? "text-emerald-300" : "text-slate-400"}`}>
-        {match.state === "upcoming" ? formatDateTime(match.startTime) + " NZT" : match.status}
+        {match.state === "upcoming" ? when : match.status}
       </p>
     </Link>
   );
