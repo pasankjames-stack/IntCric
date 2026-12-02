@@ -26,6 +26,13 @@ function apiKey(): string | undefined {
   return process.env.CRICKET_API_KEY?.trim() || undefined;
 }
 
+// The full batting/bowling scorecard ("match_scorecard") is a paid Fantasy API.
+// On the free plan we use "match_info", which gives innings totals only.
+// If you subscribe, set CRICKET_FULL_SCORECARD=true in Vercel.
+function fullScorecard(): boolean {
+  return process.env.CRICKET_FULL_SCORECARD?.trim().toLowerCase() === "true";
+}
+
 // ---- Raw provider shapes (only the fields we use) ----
 
 export type RawScore = {
@@ -103,14 +110,16 @@ const cachedScores = unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cr
   revalidate: LIST_CACHE,
 });
 
+const scorecardPath = () => (fullScorecard() ? "match_scorecard" : "match_info");
+
 const cachedLiveScorecard = unstable_cache(
-  (id: string) => callApi<RawScorecard>("match_scorecard", { id }),
+  (id: string, path: string) => callApi<RawScorecard>(path, { id }),
   ["scorecard-live"],
   { revalidate: LIVE_SCORECARD_CACHE },
 );
 
 const cachedFinishedScorecard = unstable_cache(
-  (id: string) => callApi<RawScorecard>("match_scorecard", { id }),
+  (id: string, path: string) => callApi<RawScorecard>(path, { id }),
   ["scorecard-final"],
   { revalidate: FINISHED_SCORECARD_CACHE },
 );
@@ -229,7 +238,7 @@ export async function getScorecard(id: string): Promise<Result<Scorecard | null>
       const list = await getMatches();
       const known = list.data.find((m) => m.id === id);
       const finished = !known || known.state === "result";
-      raw = finished ? await cachedFinishedScorecard(id) : await cachedLiveScorecard(id);
+      raw = finished ? await cachedFinishedScorecard(id, scorecardPath()) : await cachedLiveScorecard(id, scorecardPath());
     }
     return { data: raw ? normaliseScorecard(raw) : null, demo };
   } catch (e) {
@@ -301,6 +310,17 @@ function normaliseScorecard(raw: RawScorecard): Scorecard {
     startTime: raw.dateTimeGMT ? toIso(raw.dateTimeGMT) : undefined,
     toss: raw.tossWinner ? `${cleanTeamName(raw.tossWinner)} chose to ${raw.tossChoice || "bat"}` : undefined,
     teams,
-    innings: (raw.scorecard || []).map(normaliseInnings),
+    innings: raw.scorecard?.length ? raw.scorecard.map(normaliseInnings) : summaryInnings(raw),
   };
+}
+
+// Free plan: no batting/bowling detail, just each innings' total from "score".
+function summaryInnings(raw: RawScorecard): Innings[] {
+  return (raw.score || []).map((s) => ({
+    title: inningsTitle(s.inning || ""),
+    total: `${s.r ?? 0}${s.w !== undefined && s.w < 10 ? `/${s.w}` : ""}${s.o !== undefined ? ` (${s.o} ov)` : ""}`,
+    batting: [],
+    bowling: [],
+    fallOfWickets: [],
+  }));
 }

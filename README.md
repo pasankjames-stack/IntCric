@@ -11,7 +11,7 @@ so you can add it to your phone's home screen.
 - **Live**: matches in progress, with favourite teams pinned to the top. Refreshes every 60s while open.
 - **Fixtures**: the next 7 days, in New Zealand time (Pacific/Auckland).
 - **Results**: the last 7 days.
-- **Match**: the full scorecard (batting, bowling, fall of wickets when available).
+- **Match**: innings totals on the free plan; the full scorecard (batting, bowling, fall of wickets) on a paid plan.
 - **News**: headlines from public cricket RSS feeds, filtered to Test and ODI stories about Test nations.
 - **Teams**: tap ★ to choose favourites (saved on your phone). Each Test nation has its own page with its matches and news.
 
@@ -34,6 +34,7 @@ npm run dev                  # http://localhost:3000
 | Name              | Required | What it is                                                  |
 | ----------------- | -------- | ----------------------------------------------------------- |
 | `CRICKET_API_KEY` | No       | API key from [cricketdata.org](https://cricketdata.org/). Without it the app uses built-in **mock data** and shows a "Demo data" badge. |
+| `CRICKET_FULL_SCORECARD` | No   | Set to `true` only if you have a **paid** CricketData plan. It turns on the full batting and bowling scorecard. On the free plan the match page shows innings totals only, because the scorecard is a paid "Fantasy" API. |
 
 News doesn't need a key: it reads public RSS feeds. If those can't be reached and there's no key, demo headlines are shown.
 

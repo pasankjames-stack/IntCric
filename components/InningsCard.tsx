@@ -5,6 +5,16 @@ import FallOfWickets from "./FallOfWickets";
 
 // One innings, collapsible. The latest innings starts open.
 export default function InningsCard({ innings, open }: { innings: Innings; open: boolean }) {
+  // Free API plan: totals only, so show a simple row instead of an expandable card.
+  if (innings.batting.length === 0 && innings.bowling.length === 0) {
+    return (
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 px-4">
+        <span className="min-w-0 font-semibold">{innings.title}</span>
+        {innings.total && <span className="shrink-0 whitespace-nowrap text-lg font-bold tabular-nums">{innings.total}</span>}
+      </div>
+    );
+  }
+
   return (
     <details open={open} className="group rounded-2xl border border-slate-800 bg-slate-900">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4">
