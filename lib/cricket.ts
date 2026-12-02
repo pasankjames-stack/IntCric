@@ -98,7 +98,14 @@ export type RawScorecard = {
 
 // ---- Fetching ----
 
+// Every response also carries "info" with today's request count and the daily limit.
+type ApiInfo = { hitsToday?: number; hitsUsed?: number; hitsLimit?: number };
+
 async function callApi<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+  return (await callApiWithInfo<T>(path, params)).data;
+}
+
+async function callApiWithInfo<T>(path: string, params: Record<string, string> = {}): Promise<{ data: T; info?: ApiInfo }> {
   const key = apiKey();
   if (!key) throw new Error("No API key");
   const qs = new URLSearchParams({ apikey: key, ...params });
@@ -108,18 +115,38 @@ async function callApi<T>(path: string, params: Record<string, string> = {}): Pr
   // The API returns 200 with status "failure" for things like the daily limit.
   // Throwing here means the cache keeps serving the last good data.
   if (json.status !== "success") throw new Error(json.reason || "Cricket API request failed");
-  return json.data as T;
+  return { data: json.data as T, info: json.info };
 }
 
 const cachedScores = unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cricScore"], {
   revalidate: FIXTURES_CACHE,
 });
 
-const cachedCurrent = unstable_cache(
-  () => callApi<RawScorecard[]>("currentMatches", { offset: "0" }),
-  ["currentMatches"],
+// Keeps the response's "info" too, which is where the daily usage figures come from.
+const cachedCurrentWithInfo = unstable_cache(
+  () => callApiWithInfo<RawScorecard[]>("currentMatches", { offset: "0" }),
+  ["currentMatches-info"],
   { revalidate: CURRENT_CACHE },
 );
+
+const cachedCurrent = async () => (await cachedCurrentWithInfo()).data;
+
+export type ApiUsage = { used: number; limit: number };
+
+// Today's API usage, as reported with the latest live-scores response (at most a
+// minute old). Costs no extra requests. undefined in demo mode or if not reported.
+export async function getApiUsage(): Promise<ApiUsage | undefined> {
+  if (!apiKey()) return undefined;
+  try {
+    const { info } = await cachedCurrentWithInfo();
+    const used = Number(info?.hitsToday ?? info?.hitsUsed);
+    const limit = Number(info?.hitsLimit);
+    if (!Number.isFinite(used)) return undefined;
+    return { used, limit: Number.isFinite(limit) && limit > 0 ? limit : 100 };
+  } catch {
+    return undefined;
+  }
+}
 
 const scorecardPath = () => (fullScorecard() ? "match_scorecard" : "match_info");
 
@@ -428,11 +455,28 @@ const NOT_FOR_US = /\bu-?19\b|under-?19|softball|legends|masters|veterans/i;
 // "international" (a Test nation playing Tests/ODIs), "first-class" (domestic list), or null.
 function seriesKind(s: RawSeries): "international" | "first-class" | null {
   if (isWomens(s.name) || NOT_FOR_US.test(s.name)) return null;
-  const start = Date.parse(s.startDate || "");
+  const start = parseSeriesDate(s.startDate || "");
   if (!Number.isFinite(start) || start > Date.now() + 125 * DAY_MS || start < Date.now() - 240 * DAY_MS) return null;
   if (isFirstClassSeries(s.name) && !LIMITED_OVERS_NAME.test(s.name)) return "first-class";
   const nation = TEST_NATIONS.some((t) => new RegExp(`\\b${t.name}\\b`, "i").test(s.name));
   return nation && ((s.test ?? 0) > 0 || (s.odi ?? 0) > 0) ? "international" : null;
+}
+
+// Series start dates are usually "2027-01-16", but sometimes just "Jan 16" with no year.
+// For those, pick the year that puts the date closest to today.
+function parseSeriesDate(text: string): number {
+  if (/^\d{4}-\d{2}-\d{2}/.test(text)) return Date.parse(text);
+  const year = new Date().getUTCFullYear();
+  const options = [year - 1, year, year + 1].map((y) => Date.parse(`${text} ${y} UTC`)).filter(Number.isFinite);
+  if (options.length === 0) return NaN;
+  return options.reduce((best, t) => (Math.abs(t - Date.now()) < Math.abs(best - Date.now()) ? t : best));
+}
+
+// The provider sometimes lists the same series more than once under different ids, so
+// the same match can appear twice. Same format, same teams, same day = same match.
+function matchKey(m: Match): string {
+  const teams = m.teams.map((t) => t.name.toLowerCase()).sort().join("|");
+  return `${m.format}|${teams}|${m.startTime.slice(0, 10)}`;
 }
 
 const DURATION_DAYS: Record<Format, number> = { Test: 5, "First-class": 4, ODI: 1 };
@@ -547,11 +591,13 @@ export async function getMatches({ withSchedule = false } = {}): Promise<Result<
   );
 
   if (withSchedule) {
-    const known = new Set(data.map((m) => m.id));
+    // Live/recent data wins; schedule entries only fill gaps, without duplicates.
+    const known = new Set([...data.map((m) => m.id), ...data.map(matchKey)]);
     try {
       for (const m of await loadSchedule()) {
-        if (!known.has(m.id)) {
+        if (!known.has(m.id) && !known.has(matchKey(m))) {
           known.add(m.id);
+          known.add(matchKey(m));
           data.push(m);
         }
       }
@@ -710,8 +756,9 @@ export type DebugRow = {
 
 export type DebugSeries = { id: string; name: string; startDate?: string; tests?: number; odis?: number; used: string };
 
-export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[]; series: DebugSeries[] }> {
+export async function getDebugInfo(): Promise<{ error?: string; usage?: ApiInfo; rows: DebugRow[]; series: DebugSeries[] }> {
   if (!apiKey()) return { error: "No API key set (demo mode)", rows: [], series: [] };
+  const usage = await cachedCurrentWithInfo().then((r) => r.info, () => undefined);
   const pages = await Promise.allSettled(Array.from({ length: SERIES_PAGES }, (_, i) => cachedSeriesPage(String(i * 25))));
   const series: DebugSeries[] = pages
     .flatMap((p) => (p.status === "fulfilled" && Array.isArray(p.value) ? p.value : []))
@@ -748,5 +795,5 @@ export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[]
       decision: !format ? "dropped: not a men's Test/ODI/first-class match" : shown.has(cur.id) ? `kept as ${format}` : "dropped: looks like a one-day game",
     });
   }
-  return { error: errors.join("; ") || undefined, rows, series };
+  return { error: errors.join("; ") || undefined, usage, rows, series };
 }

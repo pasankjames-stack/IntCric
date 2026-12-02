@@ -64,6 +64,10 @@ still only has its latest scores, the Results page looks it up once with the fre
 `match_info` API and remembers it (one request per match, once). At most 8 of these happen
 per page load, so a long Results list fills in over a few visits.
 
+The Live page shows how many requests have been used today (e.g. "42/100 requests today")
+under its heading. The figures come with each live-scores response, so this costs no extra
+requests. It turns red at 80%.
+
 The cache is shared by everyone using the app, and it only refreshes when someone opens a page.
 If the daily limit is hit, the app keeps showing the last data it fetched.
 

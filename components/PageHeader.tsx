@@ -1,6 +1,6 @@
 import DemoBadge from "./DemoBadge";
 
-export default function PageHeader({ title, subtitle, demo }: { title: string; subtitle?: string; demo?: boolean }) {
+export default function PageHeader({ title, subtitle, demo }: { title: string; subtitle?: React.ReactNode; demo?: boolean }) {
   return (
     <header className="mb-4 flex items-end justify-between gap-3">
       <div>
