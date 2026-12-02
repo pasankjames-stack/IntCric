@@ -10,5 +10,9 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get("q")?.toLowerCase();
   const info = await getDebugInfo();
   const rows = q ? info.rows.filter((r) => `${r.name} ${r.id}`.toLowerCase().includes(q)) : info.rows;
-  return NextResponse.json({ error: info.error, count: rows.length, rows }, { headers: { "Cache-Control": "no-store" } });
+  const series = q ? info.series.filter((x) => x.name.toLowerCase().includes(q)) : info.series;
+  return NextResponse.json(
+    { error: info.error, count: rows.length, rows, seriesCount: series.length, series },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

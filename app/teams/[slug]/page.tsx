@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMatches } from "@/lib/cricket";
+import { getLiveMatches, getRecentResults, getUpcomingMatches } from "@/lib/cricket";
 import { getNews } from "@/lib/news";
 import { teamBySlug } from "@/lib/teams";
 import MatchList from "@/components/MatchList";
@@ -15,13 +15,22 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const team = teamBySlug(slug);
   if (!team) notFound();
 
-  const [matches, news] = await Promise.all([getMatches(), getNews(team.name)]);
+  // Live now, the next 4 months and the last 14 days.
+  const [live, upcoming, results, news] = await Promise.all([
+    getLiveMatches(),
+    getUpcomingMatches(120),
+    getRecentResults(14),
+    getNews(team.name),
+  ]);
+  const matches = { demo: live.demo, data: [...live.data, ...upcoming.data, ...results.data] };
   const mine = matches.data
     // National team only; domestic first-class sides aren't listed here.
     .filter((m) => m.teams.some((t) => t.name === team.name))
     .sort((a, b) => {
       const order = { live: 0, upcoming: 1, result: 2 };
-      return order[a.state] - order[b.state] || a.startTime.localeCompare(b.startTime);
+      // Results newest first; everything else soonest first.
+      const byTime = a.state === "result" ? b.startTime.localeCompare(a.startTime) : a.startTime.localeCompare(b.startTime);
+      return order[a.state] - order[b.state] || byTime;
     });
 
   return (
@@ -42,7 +51,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
 
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600">Matches</h2>
       <div className="mb-8">
-        <MatchList matches={mine} showFilter={false} pinFavourites={false} emptyText={`No ${team.name} matches this week.`} />
+        <MatchList matches={mine} showFilter={false} pinFavourites={false} emptyText={`No ${team.name} matches in the last 2 weeks or next 4 months.`} />
       </div>
 
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600">News</h2>

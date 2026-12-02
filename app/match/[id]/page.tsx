@@ -9,6 +9,7 @@ import LiveRefresher from "@/components/LiveRefresher";
 import ErrorNote from "@/components/ErrorNote";
 import EmptyState from "@/components/EmptyState";
 import DemoBadge from "@/components/DemoBadge";
+import FullScorecardLink from "@/components/FullScorecardLink";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
   const live = summary ? summary.state === "live" : sc ? !sc.ended : false;
   const format = summary?.format ?? sc?.format;
-  const teams = summary?.teams ?? sc?.teams ?? [];
+  // Prefer the scorecard's teams: they include every innings, not just the latest.
+  const teams = sc?.teams.some((t) => t.score) ? sc.teams : (summary?.teams ?? sc?.teams ?? []);
   const status = summary?.status || sc?.status;
   const title = summary?.series || sc?.name || "Match";
 
@@ -64,6 +66,11 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </div>
       ) : (
         !card.error && <EmptyState text="Scorecard will appear once the match starts." />
+      )}
+
+      {/* Free plan: innings totals only, so offer the full scorecard elsewhere. */}
+      {sc && sc.innings.length > 0 && !sc.innings.some((i) => i.batting.length > 0) && (
+        <FullScorecardLink query={`${teams.map((t) => t.name).join(" vs ")} ${title}`} />
       )}
 
       {live && <p className="mt-4 text-center text-xs text-neutral-500">Scorecard refreshes every minute.</p>}
