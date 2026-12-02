@@ -129,6 +129,28 @@ const cachedLiveScorecard = unstable_cache(
   { revalidate: LIVE_SCORECARD_CACHE },
 );
 
+// Looked up once a day for matches with a blank match type, to read the full name.
+const cachedTypeInfo = unstable_cache(
+  (id: string) => callApi<RawScorecard>("match_info", { id }),
+  ["type-info"],
+  { revalidate: 24 * 60 * 60 },
+);
+
+async function resolveBlankFormat(raw: RawScore, cur?: RawScorecard): Promise<Format | null> {
+  const fromNames = formatFromName(`${raw.series ?? ""} ${cur?.name ?? ""}`, raw.t1, raw.t2);
+  if (fromNames !== undefined) return fromNames;
+  const fromScores = formatFromScores([raw.t1s, raw.t2s], raw.ms === "result", raw.t1, raw.t2);
+  if (fromScores) return fromScores;
+  try {
+    const info = await cachedTypeInfo(raw.id);
+    const type = (info.matchType || "").toLowerCase();
+    if (type) return classify({ matchType: type, series: raw.series, t1: raw.t1, t2: raw.t2 });
+    return formatFromName(info.name || "", raw.t1, raw.t2) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // A finished match never changes, so its innings are looked up once and kept 14 days.
 const cachedFinalInfo = unstable_cache(
   (id: string) => callApi<RawScorecard>("match_info", { id }),
@@ -178,6 +200,33 @@ function classify(raw: { matchType?: string; series?: string; t1: string; t2: st
   return null;
 }
 
+// Some matches arrive with a blank match type (the NZ v India Test did). For those we
+// work out the format from the name, then the scores. undefined = still can't tell.
+function isBlankCandidate(raw: { matchType?: string; series?: string; t1: string; t2: string }): boolean {
+  if (raw.matchType && raw.matchType.trim()) return false;
+  if (isWomens(raw.series || "") || isWomens(raw.t1) || isWomens(raw.t2)) return false;
+  return isTestNation(raw.t1) || isTestNation(raw.t2);
+}
+
+function formatFromName(name: string, t1: string, t2: string): Format | null | undefined {
+  const both = isTestNation(t1) && isTestNation(t2);
+  if (/\btest\b/i.test(name)) return both ? "Test" : null;
+  if (/\bodi\b|one-?day/i.test(name)) return isTestNation(t1) || isTestNation(t2) ? "ODI" : null;
+  if (/\bt20i?\b|twenty20|\bt10\b/i.test(name)) return null;
+  return undefined;
+}
+
+function formatFromScores(scores: (string | undefined)[], finished: boolean, t1: string, t2: string): Format | undefined {
+  const list = scores.filter((x): x is string => !!x);
+  const overs = list.flatMap((x) => [...x.matchAll(/\(([\d.]+)\)/g)].map((m) => Number(m[1])));
+  if (list.some((x) => x.includes("&")) || overs.some((o) => o > 50)) {
+    return isTestNation(t1) && isTestNation(t2) ? "Test" : undefined;
+  }
+  // A finished match where someone batted more than 20 overs but nobody passed 50.
+  if (finished && overs.some((o) => o > 20)) return isTestNation(t1) || isTestNation(t2) ? "ODI" : undefined;
+  return undefined;
+}
+
 // Tour series often mix formats, so only first-class matches are checked against this.
 const LIMITED_OVERS_NAME = /one-?day|list[- ]?a\b|50[- ]over|\bt20|twenty20/i;
 
@@ -200,12 +249,30 @@ function looksOneDayFromScores(status: string, scores: (string | undefined)[]): 
 
 type RawInningsScore = { r?: number; w?: number; o?: number; inning?: string };
 
-function inningsFor(team: string, score: RawInningsScore[]): RawInningsScore[] {
-  const name = cleanTeamName(team).toLowerCase();
-  return score.filter((s) => {
-    const m = (s.inning || "").match(/^(.*?)\s+inning\s*\d+/i);
-    return m ? cleanTeamName(m[1]).toLowerCase() === name : false;
+// Which team each innings belongs to, in the original order. The provider sometimes
+// labels an innings with both teams ("Team A,Team B Inning 1"); that one goes to the
+// team that doesn't already have an innings with that number.
+function assignInnings(teams: string[], score: RawInningsScore[]): { team?: string; n: number; s: RawInningsScore }[] {
+  const names = teams.map((t) => cleanTeamName(t));
+  const find = (label: string) => names.find((n) => n.toLowerCase() === cleanTeamName(label).toLowerCase());
+  const rows = score.map((s) => {
+    const m = (s.inning || "").match(/^(.*?)\s+inning\s*(\d+)/i);
+    const label = m?.[1] ?? "";
+    const n = Number(m?.[2] ?? 0);
+    return { s, n, candidates: label.split(",").map(find).filter((x): x is string => !!x) };
   });
+  const out = rows.map((r) => ({ s: r.s, n: r.n, team: r.candidates.length === 1 ? r.candidates[0] : undefined }));
+  out.forEach((row, i) => {
+    if (row.team || rows[i].candidates.length < 2) return;
+    const taken = new Set(out.filter((o) => o.team && o.n === row.n).map((o) => o.team));
+    row.team = rows[i].candidates.find((c) => !taken.has(c)) ?? rows[i].candidates[rows[i].candidates.length - 1];
+  });
+  return out;
+}
+
+function inningsFor(team: string, teams: string[], score: RawInningsScore[]): RawInningsScore[] {
+  const name = cleanTeamName(team);
+  return assignInnings(teams, score).filter((r) => r.team === name).map((r) => r.s);
 }
 
 function formatInnings(list: RawInningsScore[]): string | undefined {
@@ -233,7 +300,8 @@ function seriesFromName(name: string): string {
 // Overlay full innings data from currentMatches onto a match from the fixtures list.
 function withInnings(match: Match, cur: RawScorecard): Match | null {
   const score = cur.score || [];
-  const counts = match.teams.map((t) => inningsFor(t.name, score).length);
+  const names = match.teams.map((t) => t.name);
+  const counts = match.teams.map((t) => inningsFor(t.name, names, score).length);
   const state = stateFrom(cur);
   if (match.format === "First-class" && state === "result" && looksOneDay(cur.status || match.status, counts)) return null;
   return {
@@ -241,7 +309,7 @@ function withInnings(match: Match, cur: RawScorecard): Match | null {
     state,
     status: cur.status || match.status,
     allInnings: score.length > 0,
-    teams: match.teams.map((t) => ({ ...t, score: formatInnings(inningsFor(t.name, score)) ?? t.score })) as Match["teams"],
+    teams: match.teams.map((t) => ({ ...t, score: formatInnings(inningsFor(t.name, names, score)) ?? t.score })) as Match["teams"],
   };
 }
 
@@ -268,7 +336,8 @@ async function rememberedTeams(id: string, teams?: Match["teams"]): Promise<Matc
 function fromCurrent(cur: RawScorecard): Match | null {
   const [t1 = "", t2 = ""] = cur.teams || [];
   const series = seriesFromName(cur.name || "");
-  const format = classify({ matchType: cur.matchType, series: `${cur.name} ${series}`, t1, t2 });
+  const raw = { matchType: cur.matchType, series: `${cur.name} ${series}`, t1, t2 };
+  const format = classify(raw) ?? (isBlankCandidate(raw) ? formatFromName(cur.name || "", t1, t2) : null);
   if (!format) return null;
   const base: Match = {
     id: cur.id,
@@ -298,8 +367,8 @@ function short(name: string): string | undefined {
   return name.match(/\[(.*?)\]/)?.[1];
 }
 
-function normaliseScore(raw: RawScore): Match | null {
-  const format = classify(raw);
+function normaliseScore(raw: RawScore, formatOverride?: Format): Match | null {
+  const format = formatOverride ?? classify(raw);
   if (!format) return null;
   if (format === "First-class" && raw.ms === "result" && looksOneDayFromScores(raw.status, [raw.t1s, raw.t2s])) return null;
   return {
@@ -322,7 +391,7 @@ function normaliseScore(raw: RawScore): Match | null {
 export async function getMatches(): Promise<Result<Match[]>> {
   const demo = !apiKey();
   if (demo) {
-    return { data: mockScores().map(normaliseScore).filter((m): m is Match => m !== null), demo };
+    return { data: mockScores().map((r) => normaliseScore(r)).filter((m): m is Match => m !== null), demo };
   }
 
   // Two calls, each cached. If one fails we still show what the other gives us.
@@ -336,9 +405,19 @@ export async function getMatches(): Promise<Result<Match[]>> {
   const data: Match[] = [];
   const seen = new Set<string>();
 
-  for (const raw of list.status === "fulfilled" ? list.value : []) {
+  const rawList = list.status === "fulfilled" ? list.value : [];
+  // Blank match types: work out the format (may cost one cached lookup per match).
+  const blankFormats = new Map<string, Format | null>(
+    await Promise.all(
+      rawList
+        .filter((raw) => !classify(raw) && isBlankCandidate(raw))
+        .map(async (raw) => [raw.id, await resolveBlankFormat(raw, currentById.get(raw.id))] as const),
+    ),
+  );
+
+  for (const raw of rawList) {
     seen.add(raw.id);
-    const match = normaliseScore(raw);
+    const match = normaliseScore(raw, blankFormats.get(raw.id) ?? undefined);
     if (!match) continue;
     const cur = currentById.get(raw.id);
     const merged = cur ? withInnings(match, cur) : match;
@@ -471,17 +550,15 @@ function normaliseInnings(raw: RawInnings): Innings {
 }
 
 function normaliseScorecard(raw: RawScorecard): Scorecard {
-  const teams = (raw.teams || []).map((name) => {
-    const innings = (raw.score || []).filter((s) => (s.inning || "").toLowerCase().startsWith(name.toLowerCase()));
-    const score = innings.map((s) => `${s.r}${s.w !== undefined && s.w < 10 ? `/${s.w}` : ""}`).join(" & ");
-    return { name: cleanTeamName(name), score: score || undefined };
-  });
+  const names = raw.teams || [];
+  const teams = names.map((name) => ({ name: cleanTeamName(name), score: formatInnings(inningsFor(name, names, raw.score || [])) }));
   const t1 = raw.teams?.[0] || "";
   const t2 = raw.teams?.[1] || "";
+  const blank = { matchType: raw.matchType, series: raw.name, t1, t2 };
   return {
     id: raw.id,
     name: raw.name,
-    format: classify({ matchType: raw.matchType, series: raw.name, t1, t2 }) || undefined,
+    format: classify(blank) || (isBlankCandidate(blank) ? formatFromName(raw.name || "", t1, t2) : null) || undefined,
     ended: Boolean(raw.matchEnded),
     status: raw.status,
     venue: raw.venue,
@@ -494,8 +571,8 @@ function normaliseScorecard(raw: RawScorecard): Scorecard {
 
 // Free plan: no batting/bowling detail, just each innings' total from "score".
 function summaryInnings(raw: RawScorecard): Innings[] {
-  return (raw.score || []).map((s) => ({
-    title: inningsTitle(s.inning || ""),
+  return assignInnings(raw.teams || [], raw.score || []).map(({ s, n, team }) => ({
+    title: team && n ? inningsTitle(`${team} Inning ${n}`) : inningsTitle(s.inning || ""),
     total: `${s.r ?? 0}${s.w !== undefined && s.w < 10 ? `/${s.w}` : ""}${s.o !== undefined ? ` (${s.o} ov)` : ""}`,
     batting: [],
     bowling: [],
@@ -524,7 +601,7 @@ export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[]
   const rows: DebugRow[] = [];
 
   for (const raw of list.status === "fulfilled" ? list.value : []) {
-    const format = classify(raw);
+    const format = classify(raw) ?? (isBlankCandidate(raw) ? await resolveBlankFormat(raw) : null);
     rows.push({
       source: "cricScore",
       id: raw.id,
