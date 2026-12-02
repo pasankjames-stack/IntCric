@@ -13,7 +13,7 @@ so you can add it to your phone's home screen.
 - **Results**: the last 7 days.
 - **Match**: the full scorecard (batting, bowling, fall of wickets when available).
 - **News**: headlines from public cricket RSS feeds, filtered to Test and ODI stories about Test nations.
-- **Teams**: one page per Test nation with its matches and news.
+- **Teams**: tap ★ to choose favourites (saved on your phone). Each Test nation has its own page with its matches and news.
 
 Scope:
 
@@ -34,6 +34,8 @@ npm run dev                  # http://localhost:3000
 | Name              | Required | What it is                                                  |
 | ----------------- | -------- | ----------------------------------------------------------- |
 | `CRICKET_API_KEY` | No       | API key from [cricketdata.org](https://cricketdata.org/). Without it the app uses built-in **mock data** and shows a "Demo data" badge. |
+
+News doesn't need a key: it reads public RSS feeds. If those can't be reached and there's no key, demo headlines are shown.
 
 The key is only ever read on the server (in `lib/cricket.ts`, called from route handlers and
 server components). It is never sent to the browser.
@@ -68,6 +70,7 @@ If you add or change the key later, go to **Project → Settings → Environment
 ```
 app/            pages and API routes (one folder per page)
 components/     UI components (one per file)
+lib/types.ts    the app's own data shapes
 lib/cricket.ts  the ONLY place that talks to the cricket API (swap providers here)
 lib/news.ts     news feeds and filtering
 lib/teams.ts    the Test nations and their name variants
