@@ -135,27 +135,63 @@ function mockNews(): NewsItem[] {
 }
 
 // The share image an article page declares (og:image / twitter:image). Used when the feed
-// itself has no photo. Short timeout so the page never waits long; cached for a day.
-async function fetchArticleImage(link: string): Promise<string | null> {
+// itself has no photo. Short timeout so the page never waits long.
+async function articleImageLookup(link: string): Promise<{ status: number | string; image: string | null }> {
   try {
     const res = await fetch(link, {
       cache: "no-store",
       headers: { "User-Agent": "Mozilla/5.0 (compatible; IntCric/1.0; cricket news reader)" },
       signal: AbortSignal.timeout(3000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { status: res.status, image: null };
     const html = (await res.text()).slice(0, 200_000); // the <head> is near the top
     const meta = (name: string) =>
       html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*content=["']([^"']+)["']`, "i"))?.[1] ??
       html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${name}["']`, "i"))?.[1];
     const url = (meta("og:image") ?? meta("twitter:image") ?? "").replace(/&amp;/g, "&");
-    return url.startsWith("https://") ? url : null;
-  } catch {
-    return null;
+    return { status: res.status, image: url.startsWith("https://") ? url : null };
+  } catch (e) {
+    return { status: e instanceof Error ? e.name : "error", image: null };
   }
 }
 
-const cachedArticleImage = unstable_cache(fetchArticleImage, ["article-image"], { revalidate: 24 * 60 * 60 });
+// Found photos are kept for a day. "No photo" is remembered for an hour only, so a
+// temporary failure doesn't stick, and we don't retry on every page load meanwhile.
+const cachedFoundImage = unstable_cache(
+  async (link: string) => {
+    const { image } = await articleImageLookup(link);
+    if (!image) throw new Error("no image"); // throwing = nothing cached
+    return image;
+  },
+  ["article-image-found"],
+  { revalidate: 24 * 60 * 60 },
+);
+
+// Write-once flag in the server cache: call with mark=true to set, without to read.
+async function noImageFlag(link: string, mark = false): Promise<boolean> {
+  try {
+    return await unstable_cache(
+      async () => {
+        if (!mark) throw new Error("not set");
+        return true;
+      },
+      ["article-image-none", link, String(Math.floor(Date.now() / 3_600_000))],
+      { revalidate: 60 * 60 },
+    )();
+  } catch {
+    return false;
+  }
+}
+
+async function cachedArticleImage(link: string): Promise<string | null> {
+  if (await noImageFlag(link)) return null;
+  try {
+    return await cachedFoundImage(link);
+  } catch {
+    await noImageFlag(link, true);
+    return null;
+  }
+}
 
 // The single most recent story, for the front page, with a photo where we can find one.
 export async function getTopHeadline(): Promise<NewsItem | undefined> {
@@ -166,9 +202,15 @@ export async function getTopHeadline(): Promise<NewsItem | undefined> {
   return image ? { ...top, image } : top;
 }
 
-// For /api/debug: what each feed's first story looks like, to see where photos are.
+// For /api/debug: what each feed's first story looks like, to see where photos are,
+// and what happened when we tried the top headline's article page.
 export async function getNewsDebug() {
-  return Promise.all(
+  const { data } = await getNews();
+  const top = data[0];
+  const topHeadline = top
+    ? { title: top.title, link: top.link, imageFromFeed: top.image ?? null, articlePage: top.image ? "not needed" : await articleImageLookup(top.link) }
+    : null;
+  const feeds = await Promise.all(
     FEEDS.map(async (feed) => {
       try {
         const res = await fetch(feed.url, { cache: "no-store", headers: { "User-Agent": "IntCric/1.0 (cricket news reader)" } });
@@ -187,6 +229,7 @@ export async function getNewsDebug() {
       }
     }),
   );
+  return { topHeadline, feeds };
 }
 
 export async function getNews(team?: string): Promise<Result<NewsItem[]>> {
