@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- IntCric logo: a stick batsman playing a forward defence. White on black. -->
+  <rect width="512" height="512" fill="#000"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <!-- body, leaning into the shot -->
+    <path d="M262 168 L208 286" stroke-width="26"/>
+    <!-- back leg -->
+    <path d="M208 286 L168 350 L118 426" stroke-width="26"/>
+    <!-- front leg, knee bent -->
+    <path d="M208 286 L298 330 L318 426" stroke-width="26"/>
+    <!-- arms -->
+    <path d="M254 188 L296 238 L322 268" stroke-width="24"/>
+    <!-- bat handle -->
+    <path d="M322 262 L330 300" stroke-width="12"/>
+    <!-- bat blade -->
+    <path d="M332 306 L354 412" stroke-width="36"/>
+  </g>
+  <!-- head -->
+  <circle cx="270" cy="122" r="38" fill="#fff"/>
+  <!-- ball -->
+  <circle cx="408" cy="412" r="16" fill="#fff"/>
+  <!-- pitch -->
+  <path d="M88 446 H440" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+</svg>
