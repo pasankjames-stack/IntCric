@@ -9,8 +9,8 @@ so you can add it to your phone's home screen.
 ## What it shows
 
 - **Live**: matches in progress, with favourite teams pinned to the top. Refreshes every 60s while open.
-- **Fixtures**: the next 7 days, in New Zealand time (Pacific/Auckland).
-- **Results**: the last 7 days.
+- **Fixtures**: the next 4 months, in New Zealand time (Pacific/Auckland).
+- **Results**: the last 14 days.
 - **Match**: innings totals on the free plan; the full scorecard (batting, bowling, fall of wickets) on a paid plan.
 - **News**: headlines from public cricket RSS feeds, filtered to Test and ODI stories about Test nations.
 - **Teams**: tap ★ to choose favourites (saved on your phone). Each Test nation has its own page with its matches and news.
@@ -49,16 +49,20 @@ CricketData's free plan allows about **100 requests a day**, so the app caches o
 | ----------------------- | ----------- |
 | Live scores, every innings (`currentMatches`) | 60 seconds  |
 | Fixtures and results list (`cricScore`) | 10 minutes  |
+| Series lists (`series`, 4 pages) | 24 hours |
+| Each relevant series or season (`series_info`, up to 25) | 48 hours |
 | Live scorecard          | 60 seconds  |
 | Finished scorecard      | 24 hours    |
 | News feeds              | 30 minutes  |
 
-That's roughly 1 request a minute while the app is open, so about 90 minutes of use a day on the free plan.
+That's roughly 1 request a minute while the app is open, plus about 15–20 a day for the
+4-month fixture list, so around 75–80 minutes of use a day on the free plan.
 
 Finished Test and first-class matches keep all their innings: the app remembers them in the
 server cache, because the live feed drops a match a day or two after it ends. If a result
 still only has its latest scores, the Results page looks it up once with the free
-`match_info` API and keeps it for 14 days (one request per match, once).
+`match_info` API and remembers it (one request per match, once). At most 8 of these happen
+per page load, so a long Results list fills in over a few visits.
 
 The cache is shared by everyone using the app, and it only refreshes when someone opens a page.
 If the daily limit is hit, the app keeps showing the last data it fetched.

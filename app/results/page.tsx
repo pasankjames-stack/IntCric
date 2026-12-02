@@ -6,12 +6,12 @@ import ErrorNote from "@/components/ErrorNote";
 export const dynamic = "force-dynamic";
 
 export default async function ResultsPage() {
-  const { data, demo, error } = await getRecentResults(7);
+  const { data, demo, error } = await getRecentResults(14);
   return (
     <>
-      <PageHeader title="Results" subtitle="Last 7 days" demo={demo} />
+      <PageHeader title="Results" subtitle="Last 14 days" demo={demo} />
       {error && <ErrorNote message={error} />}
-      <MatchList matches={data} emptyText="No results in the last 7 days." />
+      <MatchList matches={data} emptyText="No results in the last 14 days." />
     </>
   );
 }

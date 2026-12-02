@@ -2,15 +2,15 @@
 // To switch providers, rewrite this file and keep the exported functions the same:
 //   getMatches()        -> all matches we care about (live, upcoming, recent)
 //   getLiveMatches()    -> live only
-//   getUpcomingMatches()-> next 7 days
-//   getRecentResults()  -> last 7 days
+//   getUpcomingMatches()-> next 4 months
+//   getRecentResults()  -> last 14 days
 //   getScorecard(id)    -> full scorecard for one match
 //
 // Server-only: the API key never reaches the browser.
 import "server-only";
 import { unstable_cache } from "next/cache";
 import type { BattingRow, BowlingRow, Format, Innings, Match, MatchState, Result, Scorecard } from "./types";
-import { cleanTeamName, isTestNation, isWomens } from "./teams";
+import { TEST_NATIONS, cleanTeamName, isTestNation, isWomens } from "./teams";
 import { isFirstClassSeries } from "./competitions";
 import { mockScorecard, mockScores } from "./mock";
 import { DAY_MS } from "./time";
@@ -151,28 +151,41 @@ async function resolveBlankFormat(raw: RawScore, cur?: RawScorecard): Promise<Fo
   }
 }
 
-// A finished match never changes, so its innings are looked up once and kept 14 days.
-const cachedFinalInfo = unstable_cache(
-  (id: string) => callApi<RawScorecard>("match_info", { id }),
-  ["final-info"],
-  { revalidate: 14 * 24 * 60 * 60 },
-);
+// Fill in every innings for finished matches that only have the latest score (or no
+// score at all, e.g. older results from the series lists). One match_info request per
+// match, once: the result is remembered. To protect the free plan's daily limit, at most
+// FILL_PER_LOAD new lookups happen per page load; the rest fill in on later visits.
+const FILL_PER_LOAD = 8;
 
-// Fill in every innings for finished Tests and first-class matches that only have
-// the latest score (e.g. they finished before we saw them in currentMatches).
-// Costs one API request per match, once.
 async function fillMissingInnings(matches: Match[]): Promise<Match[]> {
-  const filled = await Promise.all(
-    matches.map(async (m) => {
-      if (m.state !== "result" || m.format === "ODI" || m.allInnings) return m;
-      try {
-        return withInnings(m, await cachedFinalInfo(m.id));
-      } catch {
-        return m; // e.g. daily limit reached: keep the single scores for now
-      }
-    }),
-  );
-  return filled.filter((m): m is Match => m !== null);
+  let budget = FILL_PER_LOAD;
+  const out: Match[] = [];
+  for (const m of matches) {
+    const needs = m.state === "result" && !m.allInnings && (m.format !== "ODI" || m.teams.every((t) => !t.score));
+    if (!needs) {
+      out.push(m);
+      continue;
+    }
+    const stored = await rememberedTeams(m.id);
+    if (stored) {
+      out.push({ ...m, teams: stored, allInnings: true });
+      continue;
+    }
+    if (budget <= 0) {
+      out.push(m);
+      continue;
+    }
+    budget--;
+    try {
+      const info = await callApi<RawScorecard>("match_info", { id: m.id });
+      const filled = withInnings(m, info);
+      if (filled && filled.allInnings) await rememberedTeams(m.id, filled.teams);
+      if (filled) out.push({ ...filled, status: info.status || m.status });
+    } catch {
+      out.push(m); // e.g. daily limit reached: try again on a later visit
+    }
+  }
+  return out;
 }
 
 const cachedFinishedScorecard = unstable_cache(
@@ -316,7 +329,7 @@ function withInnings(match: Match, cur: RawScorecard): Match | null {
 // Once a match has finished, currentMatches soon drops it, and cricScore only has one
 // score per side. So we remember the full innings for finished matches in the server
 // cache (no extra API calls). Throwing means "nothing stored" and isn't cached.
-const REMEMBER_FOR = 14 * 24 * 60 * 60;
+const REMEMBER_FOR = 21 * 24 * 60 * 60;
 
 async function rememberedTeams(id: string, teams?: Match["teams"]): Promise<Match["teams"] | undefined> {
   try {
@@ -386,9 +399,97 @@ function normaliseScore(raw: RawScore, formatOverride?: Format): Match | null {
   };
 }
 
+// ---- Long-range schedule from the series lists (fixtures 4 months ahead, older results) ----
+// cricScore only covers about a week either side, so the Fixtures and Results pages also
+// read the series lists. Each series_info call returns a whole series or season.
+
+const SERIES_PAGES = 4; // 25 series per page
+const MAX_SERIES = 25;
+const SERIES_LIST_CACHE = 24 * 60 * 60;
+const SERIES_INFO_CACHE = 48 * 60 * 60;
+
+type RawSeries = { id: string; name: string; startDate?: string; endDate?: string; odi?: number; t20?: number; test?: number };
+type RawSeriesInfo = { matchList?: (RawScorecard & { date?: string })[] };
+
+const cachedSeriesPage = unstable_cache(
+  (offset: string) => callApi<RawSeries[]>("series", { offset }),
+  ["series-list"],
+  { revalidate: SERIES_LIST_CACHE },
+);
+
+const cachedSeriesInfo = unstable_cache(
+  (id: string) => callApi<RawSeriesInfo>("series_info", { id }),
+  ["series-info"],
+  { revalidate: SERIES_INFO_CACHE },
+);
+
+const NOT_FOR_US = /\bu-?19\b|under-?19|softball|legends|masters|veterans/i;
+
+// "international" (a Test nation playing Tests/ODIs), "first-class" (domestic list), or null.
+function seriesKind(s: RawSeries): "international" | "first-class" | null {
+  if (isWomens(s.name) || NOT_FOR_US.test(s.name)) return null;
+  const start = Date.parse(s.startDate || "");
+  if (!Number.isFinite(start) || start > Date.now() + 125 * DAY_MS || start < Date.now() - 240 * DAY_MS) return null;
+  if (isFirstClassSeries(s.name) && !LIMITED_OVERS_NAME.test(s.name)) return "first-class";
+  const nation = TEST_NATIONS.some((t) => new RegExp(`\\b${t.name}\\b`, "i").test(s.name));
+  return nation && ((s.test ?? 0) > 0 || (s.odi ?? 0) > 0) ? "international" : null;
+}
+
+const DURATION_DAYS: Record<Format, number> = { Test: 5, "First-class": 4, ODI: 1 };
+
+function fromSeriesMatch(m: RawScorecard & { date?: string }, seriesName: string): Match | null {
+  const [t1 = "", t2 = ""] = m.teams || [];
+  const raw = { matchType: m.matchType, series: seriesName, t1, t2 };
+  let format = classify(raw);
+  if (!format && isBlankCandidate(raw)) format = formatFromName(m.name || "", t1, t2) ?? null;
+  if (!format) return null;
+  // Tour series mix formats: drop one-day games inside "first-class" tours.
+  if (format === "First-class" && /\bodi\b|one-?day|\bt20|list[- ]?a/i.test(m.name || "")) return null;
+
+  const startTime = toIso(m.dateTimeGMT || m.date || "");
+  const ended = Date.parse(startTime) + DURATION_DAYS[format] * DAY_MS < Date.now();
+  return {
+    id: m.id,
+    format,
+    // Series lists are cached for up to 2 days, so trust the calendar for old matches.
+    state: m.matchEnded || ended ? "result" : m.matchStarted ? "live" : "upcoming",
+    series: seriesName,
+    startTime,
+    status: m.status || "",
+    teams: [{ name: cleanTeamName(t1) }, { name: cleanTeamName(t2) }],
+    providerType: m.matchType,
+  };
+}
+
+async function relevantSeries(): Promise<(RawSeries & { kind: string })[]> {
+  const pages = await Promise.allSettled(
+    Array.from({ length: SERIES_PAGES }, (_, i) => cachedSeriesPage(String(i * 25))),
+  );
+  const seen = new Set<string>();
+  const list = pages
+    .flatMap((p) => (p.status === "fulfilled" && Array.isArray(p.value) ? p.value : []))
+    .filter((s) => !seen.has(s.id) && seen.add(s.id))
+    .map((s) => ({ ...s, kind: seriesKind(s) }))
+    .filter((s): s is RawSeries & { kind: "international" | "first-class" } => s.kind !== null);
+  // Internationals first, so they win if we hit MAX_SERIES.
+  return list.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "international" ? -1 : 1)).slice(0, MAX_SERIES);
+}
+
+async function loadSchedule(): Promise<Match[]> {
+  const series = await relevantSeries();
+  const infos = await Promise.allSettled(series.map((s) => cachedSeriesInfo(s.id)));
+  return infos.flatMap((r, i) =>
+    r.status === "fulfilled"
+      ? (r.value.matchList || []).map((m) => fromSeriesMatch(m, series[i].name)).filter((m): m is Match => m !== null)
+      : [],
+  );
+}
+
 // ---- Public functions used by pages and API routes ----
 
-export async function getMatches(): Promise<Result<Match[]>> {
+// withSchedule: also read the series lists (Fixtures, Results and team pages only, since
+// the Live page doesn't need them).
+export async function getMatches({ withSchedule = false } = {}): Promise<Result<Match[]>> {
   const demo = !apiKey();
   if (demo) {
     return { data: mockScores().map((r) => normaliseScore(r)).filter((m): m is Match => m !== null), demo };
@@ -444,6 +545,20 @@ export async function getMatches(): Promise<Result<Match[]>> {
         }
       }),
   );
+
+  if (withSchedule) {
+    const known = new Set(data.map((m) => m.id));
+    try {
+      for (const m of await loadSchedule()) {
+        if (!known.has(m.id)) {
+          known.add(m.id);
+          data.push(m);
+        }
+      }
+    } catch {
+      // Fixtures beyond a week just won't show; everything else still works.
+    }
+  }
   return { data, demo };
 }
 
@@ -454,8 +569,8 @@ export async function getLiveMatches(): Promise<Result<Match[]>> {
   return { ...res, data: res.data.filter((m) => m.state === "live").sort(byStart) };
 }
 
-export async function getUpcomingMatches(days = 7): Promise<Result<Match[]>> {
-  const res = await getMatches();
+export async function getUpcomingMatches(days = 120): Promise<Result<Match[]>> {
+  const res = await getMatches({ withSchedule: true });
   const now = Date.now();
   const until = now + days * DAY_MS;
   return {
@@ -470,8 +585,8 @@ export async function getUpcomingMatches(days = 7): Promise<Result<Match[]>> {
   };
 }
 
-export async function getRecentResults(days = 7): Promise<Result<Match[]>> {
-  const res = await getMatches();
+export async function getRecentResults(days = 14): Promise<Result<Match[]>> {
+  const res = await getMatches({ withSchedule: true });
   const now = Date.now();
   const recent = res.data
     .filter((m) => m.state === "result")
@@ -593,8 +708,14 @@ export type DebugRow = {
   decision: string;
 };
 
-export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[] }> {
-  if (!apiKey()) return { error: "No API key set (demo mode)", rows: [] };
+export type DebugSeries = { id: string; name: string; startDate?: string; tests?: number; odis?: number; used: string };
+
+export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[]; series: DebugSeries[] }> {
+  if (!apiKey()) return { error: "No API key set (demo mode)", rows: [], series: [] };
+  const pages = await Promise.allSettled(Array.from({ length: SERIES_PAGES }, (_, i) => cachedSeriesPage(String(i * 25))));
+  const series: DebugSeries[] = pages
+    .flatMap((p) => (p.status === "fulfilled" && Array.isArray(p.value) ? p.value : []))
+    .map((x) => ({ id: x.id, name: x.name, startDate: x.startDate, tests: x.test, odis: x.odi, used: seriesKind(x) ?? "no" }));
   const [list, current] = await Promise.allSettled([cachedScores(), cachedCurrent()]);
   const errors = [list, current].filter((r) => r.status === "rejected").map((r) => String((r as PromiseRejectedResult).reason));
   const shown = new Set((await getMatches()).data.map((m) => m.id));
@@ -627,5 +748,5 @@ export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[]
       decision: !format ? "dropped: not a men's Test/ODI/first-class match" : shown.has(cur.id) ? `kept as ${format}` : "dropped: looks like a one-day game",
     });
   }
-  return { error: errors.join("; ") || undefined, rows };
+  return { error: errors.join("; ") || undefined, rows, series };
 }
