@@ -193,22 +193,26 @@ async function cachedArticleImage(link: string): Promise<string | null> {
   }
 }
 
-// Only swap to an older story with a photo if it's from the last day.
+// Only prefer an older story with a photo if it's from the last day.
 const PHOTO_FALLBACK_HOURS = 24;
 
-// The story for the front page: the newest one with a photo.
-// 1. The newest story, if its feed or its article page gives us a photo.
-// 2. Otherwise the newest story whose feed has a photo (from the last day).
-// 3. Otherwise the newest story, without a photo.
-export async function getTopHeadline(): Promise<NewsItem | undefined> {
+// The headlines for the front page: the newest stories, preferring ones with a photo.
+// 1. Stories without a photo in their feed get one from their article page if possible
+//    (only the newest few are tried; results are cached).
+// 2. Pick the newest `count` stories from the last day that have a photo.
+// 3. If there aren't enough, fill up with the newest stories without one.
+// Shown newest first.
+export async function getTopHeadlines(count = 3): Promise<NewsItem[]> {
   const { data, demo } = await getNews();
-  const top = data[0];
-  if (!top || top.image || demo) return top;
-  const image = await cachedArticleImage(top.link);
-  if (image) return { ...top, image };
+  if (demo) return data.slice(0, count);
+  const candidates = await Promise.all(
+    data.slice(0, count + 2).map(async (n) => (n.image ? n : { ...n, image: (await cachedArticleImage(n.link)) ?? undefined })),
+  );
+  const pool = [...candidates, ...data.slice(count + 2)];
   const cutoff = Date.now() - PHOTO_FALLBACK_HOURS * 3_600_000;
-  const withPhoto = data.find((n) => n.image && Date.parse(n.published) >= cutoff);
-  return withPhoto ?? top;
+  const withPhoto = pool.filter((n) => n.image && Date.parse(n.published) >= cutoff).slice(0, count);
+  const fill = pool.filter((n) => !withPhoto.includes(n)).slice(0, count - withPhoto.length);
+  return [...withPhoto, ...fill].sort((a, b) => b.published.localeCompare(a.published));
 }
 
 // For /api/debug: what each feed's first story looks like, to see where photos are,
