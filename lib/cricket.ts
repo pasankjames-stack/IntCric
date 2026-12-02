@@ -19,9 +19,11 @@ import { DAY_MS } from "./time";
 // "currentMatches" gives live and just-finished matches with every innings, so it drives
 // the live scores. "cricScore" is the full fixtures/results list and changes slowly, so it
 // only refreshes every 8 hours (live scores and results still come from currentMatches).
-const CURRENT_CACHE = 60;
+// Live scores refresh every 2 minutes (pages auto-refresh at the same pace). Change
+// both this and LIVE_REFRESH_SECONDS in app/page.tsx together.
+const CURRENT_CACHE = 120;
 const FIXTURES_CACHE = 8 * 60 * 60;
-const LIVE_SCORECARD_CACHE = 60;
+const LIVE_SCORECARD_CACHE = 120;
 const FINISHED_SCORECARD_CACHE = 24 * 60 * 60;
 
 // CRICKET_API_BASE is only for testing against a fake server.
@@ -705,11 +707,18 @@ export async function getScorecard(id: string): Promise<Result<Scorecard | null>
     if (demo) {
       raw = mockScorecard(id);
     } else {
-      // Use the cached match list (no extra API call) to decide how long to cache.
-      const list = await getMatches();
-      const known = list.data.find((m) => m.id === id);
-      const finished = !known || known.state === "result";
-      raw = finished ? await cachedFinishedScorecard(id, scorecardPath()) : await cachedLiveScorecard(id, scorecardPath());
+      // On the free plan the live feed already has every innings for live and just-finished
+      // matches, so use that (no extra request). Otherwise look the match up.
+      const current = fullScorecard() ? undefined : (await cachedCurrent().catch(() => [])).find((c) => c.id === id);
+      if (current) {
+        raw = current;
+      } else {
+        // Use the cached match list (no extra API call) to decide how long to cache.
+        const list = await getMatches();
+        const known = list.data.find((m) => m.id === id);
+        const finished = !known || known.state === "result";
+        raw = finished ? await cachedFinishedScorecard(id, scorecardPath()) : await cachedLiveScorecard(id, scorecardPath());
+      }
     }
     return { data: raw ? normaliseScorecard(raw) : null, demo };
   } catch (e) {
