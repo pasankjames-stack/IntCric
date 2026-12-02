@@ -193,13 +193,22 @@ async function cachedArticleImage(link: string): Promise<string | null> {
   }
 }
 
-// The single most recent story, for the front page, with a photo where we can find one.
+// Only swap to an older story with a photo if it's from the last day.
+const PHOTO_FALLBACK_HOURS = 24;
+
+// The story for the front page: the newest one with a photo.
+// 1. The newest story, if its feed or its article page gives us a photo.
+// 2. Otherwise the newest story whose feed has a photo (from the last day).
+// 3. Otherwise the newest story, without a photo.
 export async function getTopHeadline(): Promise<NewsItem | undefined> {
   const { data, demo } = await getNews();
   const top = data[0];
   if (!top || top.image || demo) return top;
   const image = await cachedArticleImage(top.link);
-  return image ? { ...top, image } : top;
+  if (image) return { ...top, image };
+  const cutoff = Date.now() - PHOTO_FALLBACK_HOURS * 3_600_000;
+  const withPhoto = data.find((n) => n.image && Date.parse(n.published) >= cutoff);
+  return withPhoto ?? top;
 }
 
 // For /api/debug: what each feed's first story looks like, to see where photos are,
