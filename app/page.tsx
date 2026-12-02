@@ -1,7 +1,7 @@
 import { getApiUsage, getLiveMatches } from "@/lib/cricket";
 import { getTopHeadline } from "@/lib/news";
 import PageHeader from "@/components/PageHeader";
-import MatchList from "@/components/MatchList";
+import TopLiveMatches from "@/components/TopLiveMatches";
 import LiveRefresher from "@/components/LiveRefresher";
 import ErrorNote from "@/components/ErrorNote";
 import UsageMeter from "@/components/UsageMeter";
@@ -33,9 +33,14 @@ export default async function LivePage() {
         }
         demo={demo}
       />
-      {headline && <HeadlineCard item={headline} />}
       {error && <ErrorNote message={error} />}
-      <MatchList matches={data} emptyText="No matches in progress right now. Check Fixtures for what's next." />
+      {/* Top 3 live matches: Tests, then ODIs, then first-class. */}
+      <TopLiveMatches matches={data} limit={3} emptyText="No matches in progress right now. Check Fixtures for what's next." />
+      {headline && (
+        <div className="mt-6">
+          <HeadlineCard item={headline} />
+        </div>
+      )}
     </>
   );
 }
