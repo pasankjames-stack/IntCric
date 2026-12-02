@@ -502,3 +502,53 @@ function summaryInnings(raw: RawScorecard): Innings[] {
     fallOfWickets: [],
   }));
 }
+
+// ---- Diagnostics (/api/debug): why each match from the provider was kept or dropped ----
+
+export type DebugRow = {
+  source: "cricScore" | "currentMatches";
+  id: string;
+  name: string;
+  matchType: string;
+  state: string;
+  start: string;
+  scores: string;
+  decision: string;
+};
+
+export async function getDebugInfo(): Promise<{ error?: string; rows: DebugRow[] }> {
+  if (!apiKey()) return { error: "No API key set (demo mode)", rows: [] };
+  const [list, current] = await Promise.allSettled([cachedScores(), cachedCurrent()]);
+  const errors = [list, current].filter((r) => r.status === "rejected").map((r) => String((r as PromiseRejectedResult).reason));
+  const shown = new Set((await getMatches()).data.map((m) => m.id));
+  const rows: DebugRow[] = [];
+
+  for (const raw of list.status === "fulfilled" ? list.value : []) {
+    const format = classify(raw);
+    rows.push({
+      source: "cricScore",
+      id: raw.id,
+      name: `${raw.t1} v ${raw.t2} — ${raw.series ?? ""}`,
+      matchType: raw.matchType,
+      state: raw.ms,
+      start: raw.dateTimeGMT,
+      scores: `${raw.t1s ?? ""} | ${raw.t2s ?? ""}`,
+      decision: !format ? "dropped: not a men's Test/ODI/first-class match" : shown.has(raw.id) ? `kept as ${format}` : "dropped: looks like a one-day game",
+    });
+  }
+  for (const cur of current.status === "fulfilled" ? current.value : []) {
+    const [t1 = "", t2 = ""] = cur.teams || [];
+    const format = classify({ matchType: cur.matchType, series: `${cur.name} ${seriesFromName(cur.name || "")}`, t1, t2 });
+    rows.push({
+      source: "currentMatches",
+      id: cur.id,
+      name: cur.name,
+      matchType: cur.matchType ?? "",
+      state: cur.matchEnded ? "ended" : cur.matchStarted ? "started" : "not started",
+      start: cur.dateTimeGMT ?? "",
+      scores: (cur.score || []).map((s) => `${s.inning}: ${s.r}/${s.w} (${s.o})`).join("; "),
+      decision: !format ? "dropped: not a men's Test/ODI/first-class match" : shown.has(cur.id) ? `kept as ${format}` : "dropped: looks like a one-day game",
+    });
+  }
+  return { error: errors.join("; ") || undefined, rows };
+}
