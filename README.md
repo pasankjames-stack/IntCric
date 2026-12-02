@@ -61,12 +61,18 @@ That's roughly 1 request a minute while the app is open, plus about 15–20 a da
 Finished Test and first-class matches keep all their innings: the app remembers them in the
 server cache, because the live feed drops a match a day or two after it ends. If a result
 still only has its latest scores, the Results page looks it up once with the free
-`match_info` API and remembers it (one request per match, once). At most 8 of these happen
-per page load, so a long Results list fills in over a few visits.
+`match_info` API and remembers it (one request per match, once). Only a few of these happen
+per page load (see below), so a long Results list fills in over a few visits.
 
 The Live page shows how many requests have been used today (e.g. "42/100 requests today")
 under its heading. The figures come with each live-scores response, so this costs no extra
 requests. It turns red at 80%.
+
+To avoid bursts (CricketData blocks the key for 15 minutes after too many requests), each
+page load makes at most 3 new requests for slow-changing data (series lists, older results,
+unlabelled matches); everything fetched is stored, so long lists fill in over a few visits.
+If CricketData says the key is blocked or the daily limit is reached, the app stops calling
+it for 15 minutes and shows the last saved data.
 
 The cache is shared by everyone using the app, and it only refreshes when someone opens a page.
 If the daily limit is hit, the app keeps showing the last data it fetched.
