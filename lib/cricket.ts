@@ -129,6 +129,30 @@ const cachedLiveScorecard = unstable_cache(
   { revalidate: LIVE_SCORECARD_CACHE },
 );
 
+// A finished match never changes, so its innings are looked up once and kept 14 days.
+const cachedFinalInfo = unstable_cache(
+  (id: string) => callApi<RawScorecard>("match_info", { id }),
+  ["final-info"],
+  { revalidate: 14 * 24 * 60 * 60 },
+);
+
+// Fill in every innings for finished Tests and first-class matches that only have
+// the latest score (e.g. they finished before we saw them in currentMatches).
+// Costs one API request per match, once.
+async function fillMissingInnings(matches: Match[]): Promise<Match[]> {
+  const filled = await Promise.all(
+    matches.map(async (m) => {
+      if (m.state !== "result" || m.format === "ODI" || m.allInnings) return m;
+      try {
+        return withInnings(m, await cachedFinalInfo(m.id));
+      } catch {
+        return m; // e.g. daily limit reached: keep the single scores for now
+      }
+    }),
+  );
+  return filled.filter((m): m is Match => m !== null);
+}
+
 const cachedFinishedScorecard = unstable_cache(
   (id: string, path: string) => callApi<RawScorecard>(path, { id }),
   ["scorecard-final"],
@@ -216,6 +240,7 @@ function withInnings(match: Match, cur: RawScorecard): Match | null {
     ...match,
     state,
     status: cur.status || match.status,
+    allInnings: score.length > 0,
     teams: match.teams.map((t) => ({ ...t, score: formatInnings(inningsFor(t.name, score)) ?? t.score })) as Match["teams"],
   };
 }
@@ -334,7 +359,10 @@ export async function getMatches(): Promise<Result<Match[]>> {
       .filter((m) => m.state === "result" && m.format !== "ODI")
       .map(async (m) => {
         const stored = await rememberedTeams(m.id, currentById.has(m.id) ? m.teams : undefined);
-        if (stored && !currentById.has(m.id)) m.teams = stored;
+        if (stored && !currentById.has(m.id)) {
+          m.teams = stored;
+          m.allInnings = true;
+        }
       }),
   );
   return { data, demo };
@@ -366,17 +394,15 @@ export async function getUpcomingMatches(days = 7): Promise<Result<Match[]>> {
 export async function getRecentResults(days = 7): Promise<Result<Match[]>> {
   const res = await getMatches();
   const now = Date.now();
-  return {
-    ...res,
-    data: res.data
-      .filter((m) => m.state === "result")
-      .filter((m) => {
-        // Multi-day matches finish up to 5 days after they start.
-        const extra = m.format === "ODI" ? 0 : 5;
-        return new Date(m.startTime).getTime() >= now - (days + extra) * DAY_MS;
-      })
-      .sort((a, b) => byStart(b, a)),
-  };
+  const recent = res.data
+    .filter((m) => m.state === "result")
+    .filter((m) => {
+      // Multi-day matches finish up to 5 days after they start.
+      const extra = m.format === "ODI" ? 0 : 5;
+      return new Date(m.startTime).getTime() >= now - (days + extra) * DAY_MS;
+    })
+    .sort((a, b) => byStart(b, a));
+  return { ...res, data: res.demo ? recent : await fillMissingInnings(recent) };
 }
 
 export async function getScorecard(id: string): Promise<Result<Scorecard | null>> {
