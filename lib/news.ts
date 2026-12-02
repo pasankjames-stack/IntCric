@@ -134,10 +134,59 @@ function mockNews(): NewsItem[] {
   ];
 }
 
-// The single most recent story, for the front page.
+// The share image an article page declares (og:image / twitter:image). Used when the feed
+// itself has no photo. Short timeout so the page never waits long; cached for a day.
+async function fetchArticleImage(link: string): Promise<string | null> {
+  try {
+    const res = await fetch(link, {
+      cache: "no-store",
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; IntCric/1.0; cricket news reader)" },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 200_000); // the <head> is near the top
+    const meta = (name: string) =>
+      html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*content=["']([^"']+)["']`, "i"))?.[1] ??
+      html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${name}["']`, "i"))?.[1];
+    const url = (meta("og:image") ?? meta("twitter:image") ?? "").replace(/&amp;/g, "&");
+    return url.startsWith("https://") ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+const cachedArticleImage = unstable_cache(fetchArticleImage, ["article-image"], { revalidate: 24 * 60 * 60 });
+
+// The single most recent story, for the front page, with a photo where we can find one.
 export async function getTopHeadline(): Promise<NewsItem | undefined> {
-  const { data } = await getNews();
-  return data[0];
+  const { data, demo } = await getNews();
+  const top = data[0];
+  if (!top || top.image || demo) return top;
+  const image = await cachedArticleImage(top.link);
+  return image ? { ...top, image } : top;
+}
+
+// For /api/debug: what each feed's first story looks like, to see where photos are.
+export async function getNewsDebug() {
+  return Promise.all(
+    FEEDS.map(async (feed) => {
+      try {
+        const res = await fetch(feed.url, { cache: "no-store", headers: { "User-Agent": "IntCric/1.0 (cricket news reader)" } });
+        const xml = parser.parse(await res.text());
+        const raw = xml?.rss?.channel?.item ?? xml?.feed?.entry ?? [];
+        const first = (Array.isArray(raw) ? raw[0] : raw) as Record<string, unknown> | undefined;
+        return {
+          source: feed.source,
+          status: res.status,
+          firstItemFields: first ? Object.keys(first) : [],
+          imageFoundInFeed: first ? (imageFor(first) ?? null) : null,
+          firstItemSample: first ? JSON.stringify(first).slice(0, 1500) : null,
+        };
+      } catch (e) {
+        return { source: feed.source, error: String(e) };
+      }
+    }),
+  );
 }
 
 export async function getNews(team?: string): Promise<Result<NewsItem[]>> {

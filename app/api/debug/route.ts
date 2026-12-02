@@ -3,11 +3,17 @@
 // Uses the cached data, so it costs at most a couple of API requests. Never shows the API key.
 import { NextResponse } from "next/server";
 import { getDebugInfo } from "@/lib/cricket";
+import { getNewsDebug } from "@/lib/news";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const q = new URL(request.url).searchParams.get("q")?.toLowerCase();
+  const params = new URL(request.url).searchParams;
+  // /api/debug?news=1 shows the news feeds instead (no CricketData requests).
+  if (params.get("news")) {
+    return NextResponse.json({ feeds: await getNewsDebug() }, { headers: { "Cache-Control": "no-store" } });
+  }
+  const q = params.get("q")?.toLowerCase();
   const info = await getDebugInfo();
   const rows = q ? info.rows.filter((r) => `${r.name} ${r.id}`.toLowerCase().includes(q)) : info.rows;
   const series = q ? info.series.filter((x) => x.name.toLowerCase().includes(q)) : info.series;
