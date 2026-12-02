@@ -46,6 +46,26 @@ function teamsMentioned(s: string): string[] {
   ).map((t) => t.name);
 }
 
+// Feeds put the story's photo in different places. Take the widest one we can find.
+function imageFor(it: Record<string, unknown>): string | undefined {
+  const list = (x: unknown): Record<string, unknown>[] =>
+    (Array.isArray(x) ? x : x ? [x] : []).filter((v): v is Record<string, unknown> => typeof v === "object" && v !== null);
+  const candidates: { url: string; width: number }[] = [];
+  for (const m of [...list(it["media:content"]), ...list(it["media:thumbnail"])]) {
+    const isImage = !m["@_type"] || String(m["@_type"]).startsWith("image") || m["@_medium"] === "image";
+    if (m["@_url"] && isImage) candidates.push({ url: String(m["@_url"]), width: Number(m["@_width"]) || 0 });
+  }
+  for (const e of list(it.enclosure)) {
+    if (e["@_url"] && String(e["@_type"] ?? "").startsWith("image")) candidates.push({ url: String(e["@_url"]), width: 0 });
+  }
+  if (typeof it.coverImages === "string") candidates.push({ url: it.coverImages, width: 0 });
+  const html = text(it.description ?? it.summary ?? it["content:encoded"]);
+  const inline = html.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
+  if (inline) candidates.push({ url: inline, width: 0 });
+  const best = candidates.filter((c) => c.url.startsWith("https://")).sort((a, b) => b.width - a.width)[0];
+  return best?.url.replace(/&amp;/g, "&");
+}
+
 async function fetchFeed(feed: { source: string; url: string }): Promise<NewsItem[]> {
   const res = await fetch(feed.url, {
     cache: "no-store",
@@ -76,6 +96,7 @@ async function fetchFeed(feed: { source: string; url: string }): Promise<NewsIte
       source: feed.source,
       published: (isNaN(published.getTime()) ? new Date() : published).toISOString(),
       summary: summary || undefined,
+      image: imageFor(it),
       teams: teamsMentioned(`${title} ${summary}`),
     };
   });
@@ -111,6 +132,12 @@ function mockNews(): NewsItem[] {
     { title: "Pakistan chase down 288 in Durban ODI thriller", link: "https://example.com/4", source: "Demo", published: ago(30), teams: ["Pakistan", "South Africa"] },
     { title: "Zimbabwe seal ODI series win in Bangladesh", link: "https://example.com/5", source: "Demo", published: ago(50), teams: ["Zimbabwe", "Bangladesh"] },
   ];
+}
+
+// The single most recent story, for the front page.
+export async function getTopHeadline(): Promise<NewsItem | undefined> {
+  const { data } = await getNews();
+  return data[0];
 }
 
 export async function getNews(team?: string): Promise<Result<NewsItem[]>> {

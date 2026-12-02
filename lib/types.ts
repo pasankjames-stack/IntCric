@@ -70,6 +70,7 @@ export type NewsItem = {
   source: string;
   published: string; // ISO string
   summary?: string;
+  image?: string; // thumbnail photo from the feed, if it has one
   teams: string[]; // Test nations mentioned
 };
 
