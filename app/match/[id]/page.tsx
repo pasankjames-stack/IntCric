@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getMatches, getScorecard } from "@/lib/cricket";
+import { getMatches, getScorecard, matchLabel } from "@/lib/cricket";
 import { formatDateTime } from "@/lib/time";
 import FormatBadge from "@/components/FormatBadge";
 import LiveDot from "@/components/LiveDot";
@@ -71,7 +71,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
       {/* Free plan: innings totals only, so offer the full scorecard elsewhere. */}
       {sc && sc.innings.length > 0 && !sc.innings.some((i) => i.batting.length > 0) && (
-        <FullScorecardLink query={`${teams.map((t) => t.name).join(" vs ")} ${title}`} />
+        <FullScorecardLink
+          teams={teams.map((t) => t.name)}
+          label={summary?.label ?? matchLabel(sc.name || "")}
+          format={format}
+          startTime={summary?.startTime || sc?.startTime}
+        />
       )}
 
       {live && <p className="mt-4 text-center text-xs text-neutral-500">Scores refresh every 2 minutes.</p>}
