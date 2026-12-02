@@ -12,7 +12,7 @@ export default function FavouriteButton({ team }: { team: string }) {
       aria-pressed={on}
       aria-label={on ? `Remove ${team} from favourites` : `Add ${team} to favourites`}
       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl ${
-        on ? "text-white" : "text-neutral-600"
+        on ? "text-black" : "text-neutral-400"
       }`}
     >
       {on ? "★" : "☆"}

@@ -5,7 +5,7 @@ export default function PageHeader({ title, subtitle, demo }: { title: string; s
     <header className="mb-4 flex items-end justify-between gap-3">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {subtitle && <p className="text-sm text-neutral-400">{subtitle}</p>}
+        {subtitle && <p className="text-sm text-neutral-600">{subtitle}</p>}
       </div>
       {demo && <DemoBadge />}
     </header>

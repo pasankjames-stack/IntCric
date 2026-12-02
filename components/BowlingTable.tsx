@@ -14,15 +14,15 @@ export default function BowlingTable({ rows }: { rows: BowlingRow[] }) {
           <th className="hidden py-2 text-right font-semibold min-[400px]:table-cell">Econ</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-neutral-800">
+      <tbody className="divide-y divide-neutral-200">
         {rows.map((b, i) => (
           <tr key={i}>
             <td className="py-2 pr-2 font-semibold">{b.name}</td>
-            <td className="py-2 text-right tabular-nums text-neutral-400">{b.overs}</td>
-            <td className="py-2 text-right tabular-nums text-neutral-400">{b.maidens}</td>
-            <td className="py-2 text-right tabular-nums text-neutral-400">{b.runs}</td>
+            <td className="py-2 text-right tabular-nums text-neutral-600">{b.overs}</td>
+            <td className="py-2 text-right tabular-nums text-neutral-600">{b.maidens}</td>
+            <td className="py-2 text-right tabular-nums text-neutral-600">{b.runs}</td>
             <td className="py-2 text-right text-base font-bold tabular-nums">{b.wickets}</td>
-            <td className="hidden py-2 text-right tabular-nums text-neutral-400 min-[400px]:table-cell">{b.economy}</td>
+            <td className="hidden py-2 text-right tabular-nums text-neutral-600 min-[400px]:table-cell">{b.economy}</td>
           </tr>
         ))}
       </tbody>

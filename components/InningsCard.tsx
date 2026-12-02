@@ -8,7 +8,7 @@ export default function InningsCard({ innings, open }: { innings: Innings; open:
   // Free API plan: totals only, so show a simple row instead of an expandable card.
   if (innings.batting.length === 0 && innings.bowling.length === 0) {
     return (
-      <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 px-4">
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4">
         <span className="min-w-0 font-semibold">{innings.title}</span>
         {innings.total && <span className="shrink-0 whitespace-nowrap text-lg font-bold tabular-nums">{innings.total}</span>}
       </div>
@@ -16,7 +16,7 @@ export default function InningsCard({ innings, open }: { innings: Innings; open:
   }
 
   return (
-    <details open={open} className="group rounded-2xl border border-neutral-800 bg-neutral-900">
+    <details open={open} className="group rounded-2xl border border-neutral-200 bg-neutral-50">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4">
         <span className="min-w-0 font-semibold">{innings.title}</span>
         <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">
@@ -24,9 +24,9 @@ export default function InningsCard({ innings, open }: { innings: Innings; open:
           <span className="text-neutral-500 transition group-open:rotate-180">▾</span>
         </span>
       </summary>
-      <div className="space-y-4 border-t border-neutral-800 px-4 pb-4 pt-2">
+      <div className="space-y-4 border-t border-neutral-200 px-4 pb-4 pt-2">
         <BattingTable rows={innings.batting} />
-        {innings.extras && <p className="text-sm text-neutral-400">Extras: {innings.extras}</p>}
+        {innings.extras && <p className="text-sm text-neutral-600">Extras: {innings.extras}</p>}
         <FallOfWickets items={innings.fallOfWickets} />
         <BowlingTable rows={innings.bowling} />
       </div>

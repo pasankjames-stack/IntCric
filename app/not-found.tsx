@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="py-16 text-center">
       <p className="mb-4 text-lg">Not found.</p>
-      <Link href="/" className="text-white">
+      <Link href="/" className="text-black">
         Back to live scores
       </Link>
     </div>

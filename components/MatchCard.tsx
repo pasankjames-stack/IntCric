@@ -16,12 +16,12 @@ export default function MatchCard({ match, favourites = [], timeOnly = false }: 
   return (
     <Link
       href={`/match/${match.id}`}
-      className="block rounded-2xl border border-neutral-800 bg-neutral-900 p-4 active:bg-neutral-800"
+      className="block rounded-2xl border border-neutral-200 bg-neutral-50 p-4 active:bg-neutral-100"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <FormatBadge format={match.format} />
-          <span className="truncate text-xs text-neutral-400">{match.series}</span>
+          <span className="truncate text-xs text-neutral-600">{match.series}</span>
         </div>
         {match.state === "live" && <LiveDot />}
       </div>
@@ -32,7 +32,7 @@ export default function MatchCard({ match, favourites = [], timeOnly = false }: 
         ))}
       </div>
 
-      <p className={`mt-3 text-sm ${match.state === "live" ? "text-white" : "text-neutral-400"}`}>
+      <p className={`mt-3 text-sm ${match.state === "live" ? "text-black" : "text-neutral-600"}`}>
         {match.state === "upcoming" ? when : match.status}
       </p>
     </Link>

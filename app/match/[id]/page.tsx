@@ -28,15 +28,15 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       {live && <LiveRefresher seconds={60} />}
-      <Link href="/" className="mb-2 inline-flex min-h-10 items-center text-sm text-neutral-400">
+      <Link href="/" className="mb-2 inline-flex min-h-10 items-center text-sm text-neutral-600">
         ← Back
       </Link>
 
-      <section className="mb-5 rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
+      <section className="mb-5 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             {format && <FormatBadge format={format} />}
-            <span className="truncate text-xs text-neutral-400">{title}</span>
+            <span className="truncate text-xs text-neutral-600">{title}</span>
           </div>
           {live && <LiveDot />}
           {card.demo && !live && <DemoBadge />}
@@ -46,7 +46,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             <TeamRow key={t.name} team={t} />
           ))}
         </div>
-        {status && <p className={`mt-3 text-base font-medium ${live ? "text-white" : "text-neutral-300"}`}>{status}</p>}
+        {status && <p className={`mt-3 text-base font-medium ${live ? "text-black" : "text-neutral-700"}`}>{status}</p>}
         <dl className="mt-3 space-y-0.5 text-xs text-neutral-500">
           {sc?.venue && <dd>{sc.venue}</dd>}
           {(summary?.startTime || sc?.startTime) && <dd>{formatDateTime((summary?.startTime || sc?.startTime)!)} NZT</dd>}
