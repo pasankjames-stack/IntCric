@@ -12,8 +12,21 @@ export default async function LivePage() {
   return (
     <>
       <LiveRefresher seconds={60} />
-      <PageHeader title="Live" subtitle="Updates every minute" demo={demo} />
-      {usage && <UsageMeter usage={usage} />}
+      <PageHeader
+        title="Live"
+        subtitle={
+          <>
+            Updates every minute
+            {usage && (
+              <>
+                {" · "}
+                <UsageMeter usage={usage} />
+              </>
+            )}
+          </>
+        }
+        demo={demo}
+      />
       {error && <ErrorNote message={error} />}
       <MatchList matches={data} emptyText="No matches in progress right now. Check Fixtures for what's next." />
     </>
