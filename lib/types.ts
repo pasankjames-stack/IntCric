@@ -19,6 +19,9 @@ export type Match = {
   startTime: string; // ISO string (UTC)
   status: string; // e.g. "New Zealand won by 5 wickets"
   teams: [TeamScore, TeamScore];
+  label?: string; // e.g. "2nd Test", "Only Test", "1st ODI" (from the match name)
+  venue?: string; // e.g. "Basin Reserve, Wellington"
+  situation?: string; // worked out from the innings, e.g. "Sri Lanka need 23 runs to win"
   providerType?: string; // the data provider's own match type, for debugging filters
   allInnings?: boolean; // true when scores include every innings, not just the latest
 };

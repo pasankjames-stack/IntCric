@@ -402,6 +402,44 @@ function seriesFromName(name: string): string {
 }
 
 // Overlay full innings data from currentMatches onto a match from the fixtures list.
+// "New Zealand vs India, 2nd Test, India tour of New Zealand" -> "2nd Test".
+// Also "Only Test", "3rd ODI", "1st unofficial Test". undefined if there's no number.
+export function matchLabel(text: string): string | undefined {
+  const m = text.match(/\b(\d+(?:st|nd|rd|th)|only)\s+(unofficial\s+)?(test|odi)\b/i);
+  if (!m) return undefined;
+  const num = m[1].toLowerCase() === "only" ? "Only" : m[1].toLowerCase();
+  return `${num} ${m[2] ? "unofficial " : ""}${m[3].toLowerCase() === "odi" ? "ODI" : "Test"}`;
+}
+
+// Lead, deficit or target, worked out from the innings in case the status doesn't say.
+function situationFrom(format: Format, teams: string[], score: RawInningsScore[], status: string): string | undefined {
+  const rows = assignInnings(teams, score).filter((r) => r.team);
+  if (rows.length === 0) return undefined;
+  const total = (team: string) => rows.filter((r) => r.team === team).reduce((sum, r) => sum + (r.s.r ?? 0), 0);
+  const batting = rows[rows.length - 1].team!;
+  const other = teams.map((t) => cleanTeamName(t)).find((t) => t !== batting);
+  if (!other) return undefined;
+  const runs = (n: number) => `${n} run${n === 1 ? "" : "s"}`;
+
+  if (format === "ODI") {
+    // Innings break: the side that just batted has set the target.
+    if (rows.length === 1 && /innings break/i.test(status)) return `${other} need ${runs(total(batting) + 1)} to win`;
+    if (rows.length >= 2) {
+      const need = total(other) + 1 - total(batting);
+      return need > 0 ? `${batting} need ${runs(need)} to win` : undefined;
+    }
+    return undefined;
+  }
+  if (rows.length === 1) return undefined;
+  if (rows.length >= 4) {
+    const need = total(other) + 1 - total(batting);
+    return need > 0 ? `${batting} need ${runs(need)} to win` : undefined;
+  }
+  const lead = total(batting) - total(other);
+  if (lead === 0) return "Scores level";
+  return lead > 0 ? `${batting} lead by ${runs(lead)}` : `${batting} trail by ${runs(-lead)}`;
+}
+
 function withInnings(match: Match, cur: RawScorecard): Match | null {
   const score = cur.score || [];
   const names = match.teams.map((t) => t.name);
@@ -412,6 +450,9 @@ function withInnings(match: Match, cur: RawScorecard): Match | null {
     ...match,
     state,
     status: cur.status || match.status,
+    label: match.label ?? matchLabel(`${cur.name ?? ""} ${match.series}`),
+    venue: match.venue ?? cur.venue,
+    situation: state === "live" ? situationFrom(match.format, names, score, cur.status || "") : undefined,
     allInnings: score.length > 0,
     teams: match.teams.map((t) => ({ ...t, score: formatInnings(inningsFor(t.name, names, score)) ?? t.score })) as Match["teams"],
   };
@@ -486,6 +527,7 @@ function normaliseScore(raw: RawScore, formatOverride?: Format): Match | null {
       { name: cleanTeamName(raw.t1), short: short(raw.t1), score: raw.t1s || undefined },
       { name: cleanTeamName(raw.t2), short: short(raw.t2), score: raw.t2s || undefined },
     ],
+    label: matchLabel(raw.series || ""),
     providerType: raw.matchType,
   };
 }
@@ -559,6 +601,8 @@ function fromSeriesMatch(m: RawScorecard & { date?: string }, seriesName: string
     startTime,
     status: m.status || "",
     teams: [{ name: cleanTeamName(t1) }, { name: cleanTeamName(t2) }],
+    label: matchLabel(m.name || ""),
+    venue: m.venue,
     providerType: m.matchType,
   };
 }
