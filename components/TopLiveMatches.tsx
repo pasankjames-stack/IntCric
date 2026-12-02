@@ -33,18 +33,18 @@ export default function TopLiveMatches({ matches, limit = 3, emptyText }: Props)
 
   return (
     <div>
-      <div className="space-y-3">
+      <div className="space-y-2">
         {shown.map((m) => (
-          <MatchCard key={m.id} match={m} favourites={favourites} />
+          <MatchCard key={m.id} match={m} favourites={favourites} compact />
         ))}
       </div>
       {hidden > 0 && (
         <button
           type="button"
           onClick={() => setShowAll(!showAll)}
-          className="mt-3 flex min-h-12 w-full items-center justify-center rounded-full border border-neutral-300 text-sm font-semibold"
+          className="flex min-h-9 w-full items-center justify-center text-sm font-semibold text-neutral-600"
         >
-          {showAll ? "Show fewer" : `Show all live matches (${sorted.length})`}
+          {showAll ? "Show fewer ▴" : `Show all ${sorted.length} live matches ▾`}
         </button>
       )}
     </div>

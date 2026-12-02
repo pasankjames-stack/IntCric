@@ -6,6 +6,12 @@ const STYLES: Record<Format, string> = {
   "First-class": "bg-neutral-200 text-neutral-800",
 };
 
-export default function FormatBadge({ format }: { format: Format }) {
-  return <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${STYLES[format]}`}>{format}</span>;
+// Shows the match number when we know it ("2nd Test", "Only Test", "1st ODI"),
+// otherwise just the format.
+export default function FormatBadge({ format, label }: { format: Format; label?: string }) {
+  return (
+    <span className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-bold ${label ? "" : "uppercase tracking-wide"} ${STYLES[format]}`}>
+      {label ?? format}
+    </span>
+  );
 }

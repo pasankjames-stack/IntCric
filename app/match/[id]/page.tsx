@@ -8,6 +8,7 @@ import InningsCard from "@/components/InningsCard";
 import LiveRefresher from "@/components/LiveRefresher";
 import ErrorNote from "@/components/ErrorNote";
 import EmptyState from "@/components/EmptyState";
+import { breakLabel } from "@/lib/matchText";
 import DemoBadge from "@/components/DemoBadge";
 import FullScorecardLink from "@/components/FullScorecardLink";
 
@@ -37,10 +38,10 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       <section className="mb-5 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            {format && <FormatBadge format={format} />}
+            {format && <FormatBadge format={format} label={summary?.label} />}
             <span className="truncate text-xs text-neutral-600">{title}</span>
           </div>
-          {live && <LiveDot />}
+          {live && <LiveDot label={breakLabel(status ?? "")} />}
           {card.demo && !live && <DemoBadge />}
         </div>
         <div className="space-y-2">

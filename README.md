@@ -8,7 +8,7 @@ so you can add it to your phone's home screen.
 
 ## What it shows
 
-- **Live**: the top 3 matches in progress (Tests first, then ODIs, then first-class; favourite teams first within each), with a button to show all of them, then the latest headline with its photo. Refreshes every 2 minutes while open.
+- **Live**: fits on one phone screen. The top 3 live matches (Tests first, then ODIs, then first-class; favourite teams first within each), each showing the match number ("2nd Test"), ground and day, the scores, and a line with the session and the state of the game ("Stumps · New Zealand lead by 129 runs"). LIVE changes to STUMPS, LUNCH, TEA or INNINGS BREAK during breaks. A link shows all live matches. Below: the 3 latest headlines with photos. Refreshes every 2 minutes while open.
 - **Fixtures**: the next 4 months, in New Zealand time (Pacific/Auckland).
 - **Results**: the last 14 days.
 - **Match**: innings totals on the free plan; the full scorecard (batting, bowling, fall of wickets) on a paid plan.
