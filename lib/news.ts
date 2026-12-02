@@ -1,0 +1,126 @@
+// News hub: pulls public cricket RSS/Atom feeds on the server and keeps
+// stories about the Test nations in a Test/ODI/first-class context.
+// We only show the headline, a short summary and a link to the original article.
+import "server-only";
+import { unstable_cache } from "next/cache";
+import { XMLParser } from "fast-xml-parser";
+import type { NewsItem, Result } from "./types";
+import { TEST_NATIONS, type Team } from "./teams";
+
+const NEWS_CACHE = 30 * 60; // 30 minutes
+
+// Add or remove feeds here.
+export const FEEDS: { source: string; url: string }[] = [
+  { source: "ESPNcricinfo", url: "https://www.espncricinfo.com/rss/content/story/feeds/0.xml" },
+  { source: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/cricket/rss.xml" },
+  { source: "The Guardian", url: "https://www.theguardian.com/sport/cricket/rss" },
+];
+
+// Stories mentioning these are dropped (T20 leagues and women's cricket).
+const EXCLUDE =
+  /\b(t20|t20i|t20s|twenty20|ipl|big bash|bbl|psl|cpl|sa20|ilt20|the hundred|blast|mlc|lpl|bpl|wpl|super smash|women|women's|wbbl)\b/i;
+
+const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_" });
+
+function text(x: unknown): string {
+  if (typeof x === "string") return x;
+  if (x && typeof x === "object" && "#text" in x) return String((x as Record<string, unknown>)["#text"]);
+  return "";
+}
+
+function stripHtml(s: string): string {
+  return s
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function teamsMentioned(s: string): string[] {
+  const words = (t: Team) => [t.name, ...t.aliases];
+  return TEST_NATIONS.filter((t) =>
+    words(t).some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(s)),
+  ).map((t) => t.name);
+}
+
+async function fetchFeed(feed: { source: string; url: string }): Promise<NewsItem[]> {
+  const res = await fetch(feed.url, {
+    cache: "no-store",
+    headers: { "User-Agent": "IntCric/1.0 (cricket news reader)" },
+  });
+  if (!res.ok) throw new Error(`${feed.source}: ${res.status}`);
+  const xml = parser.parse(await res.text());
+
+  // RSS 2.0 uses rss.channel.item; Atom uses feed.entry.
+  const rawItems = xml?.rss?.channel?.item ?? xml?.feed?.entry ?? [];
+  const items: Record<string, unknown>[] = Array.isArray(rawItems) ? rawItems : [rawItems];
+
+  return items.map((it) => {
+    const linkField = it.link as unknown;
+    const link =
+      typeof linkField === "string"
+        ? linkField
+        : Array.isArray(linkField)
+          ? String((linkField[0] as Record<string, unknown>)?.["@_href"] ?? "")
+          : String((linkField as Record<string, unknown>)?.["@_href"] ?? text(linkField));
+    const title = stripHtml(text(it.title));
+    const summary = stripHtml(text(it.description ?? it.summary)).slice(0, 220);
+    const date = text(it.pubDate ?? it.published ?? it.updated);
+    const published = date ? new Date(date) : new Date();
+    return {
+      title,
+      link,
+      source: feed.source,
+      published: (isNaN(published.getTime()) ? new Date() : published).toISOString(),
+      summary: summary || undefined,
+      teams: teamsMentioned(`${title} ${summary}`),
+    };
+  });
+}
+
+async function fetchAllNews(): Promise<NewsItem[]> {
+  const results = await Promise.allSettled(FEEDS.map(fetchFeed));
+  const all = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  if (all.length === 0) throw new Error("No news feeds could be loaded");
+
+  const seen = new Set<string>();
+  return all
+    .filter((n) => n.title && n.link)
+    .filter((n) => n.teams.length > 0)
+    .filter((n) => !EXCLUDE.test(`${n.title} ${n.summary ?? ""}`))
+    .filter((n) => {
+      const key = n.title.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => b.published.localeCompare(a.published));
+}
+
+const cachedNews = unstable_cache(fetchAllNews, ["news"], { revalidate: NEWS_CACHE });
+
+function mockNews(): NewsItem[] {
+  const ago = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
+  return [
+    { title: "Williamson century puts New Zealand in control at the Basin", link: "https://example.com/1", source: "Demo", published: ago(2), summary: "Kane Williamson's 33rd Test hundred gave New Zealand the upper hand against Sri Lanka on day two.", teams: ["New Zealand", "Sri Lanka"] },
+    { title: "Sri Lanka name unchanged squad for second Test", link: "https://example.com/2", source: "Demo", published: ago(9), summary: "Selectors keep faith with the XI that drew in Christchurch.", teams: ["Sri Lanka"] },
+    { title: "England confirm Test squad to face India", link: "https://example.com/3", source: "Demo", published: ago(20), summary: "Uncapped seamer included for the opening Test of the summer.", teams: ["England", "India"] },
+    { title: "Pakistan chase down 288 in Durban ODI thriller", link: "https://example.com/4", source: "Demo", published: ago(30), teams: ["Pakistan", "South Africa"] },
+    { title: "Zimbabwe seal ODI series win in Bangladesh", link: "https://example.com/5", source: "Demo", published: ago(50), teams: ["Zimbabwe", "Bangladesh"] },
+  ];
+}
+
+export async function getNews(team?: string): Promise<Result<NewsItem[]>> {
+  const pick = (all: NewsItem[]) => (team ? all.filter((n) => n.teams.includes(team)) : all).slice(0, 60);
+  try {
+    // News feeds don't need an API key, so we always try the real feeds first.
+    return { data: pick(await cachedNews()), demo: false };
+  } catch (e) {
+    // Without an API key we're in demo mode anyway, so show demo headlines.
+    if (!process.env.CRICKET_API_KEY?.trim()) return { data: pick(mockNews()), demo: true };
+    return { data: [], demo: false, error: e instanceof Error ? e.message : "Could not load news" };
+  }
+}

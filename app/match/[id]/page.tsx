@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { getMatches, getScorecard } from "@/lib/cricket";
+import { formatDateTime } from "@/lib/time";
+import FormatBadge from "@/components/FormatBadge";
+import LiveDot from "@/components/LiveDot";
+import TeamRow from "@/components/TeamRow";
+import InningsCard from "@/components/InningsCard";
+import LiveRefresher from "@/components/LiveRefresher";
+import ErrorNote from "@/components/ErrorNote";
+import EmptyState from "@/components/EmptyState";
+import DemoBadge from "@/components/DemoBadge";
+
+export const dynamic = "force-dynamic";
+
+export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  // The match list is cached, so this doesn't cost an extra API request.
+  const [list, card] = await Promise.all([getMatches(), getScorecard(id)]);
+  const summary = list.data.find((m) => m.id === id);
+  const sc = card.data;
+
+  const live = summary ? summary.state === "live" : sc ? !sc.ended : false;
+  const format = summary?.format ?? sc?.format;
+  const teams = summary?.teams ?? sc?.teams ?? [];
+  const status = summary?.status || sc?.status;
+  const title = summary?.series || sc?.name || "Match";
+
+  return (
+    <>
+      {live && <LiveRefresher seconds={60} />}
+      <Link href="/" className="mb-2 inline-flex min-h-10 items-center text-sm text-slate-400">
+        ← Back
+      </Link>
+
+      <section className="mb-5 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {format && <FormatBadge format={format} />}
+            <span className="truncate text-xs text-slate-400">{title}</span>
+          </div>
+          {live && <LiveDot />}
+          {card.demo && !live && <DemoBadge />}
+        </div>
+        <div className="space-y-2">
+          {teams.map((t) => (
+            <TeamRow key={t.name} team={t} />
+          ))}
+        </div>
+        {status && <p className={`mt-3 text-base font-medium ${live ? "text-emerald-300" : "text-slate-300"}`}>{status}</p>}
+        <dl className="mt-3 space-y-0.5 text-xs text-slate-500">
+          {sc?.venue && <dd>{sc.venue}</dd>}
+          {(summary?.startTime || sc?.startTime) && <dd>{formatDateTime((summary?.startTime || sc?.startTime)!)} NZT</dd>}
+          {sc?.toss && <dd>Toss: {sc.toss}</dd>}
+        </dl>
+      </section>
+
+      {card.error && <ErrorNote message={card.error} />}
+
+      {sc && sc.innings.length > 0 ? (
+        <div className="space-y-3">
+          {[...sc.innings].reverse().map((inn, i) => (
+            <InningsCard key={inn.title + i} innings={inn} open={i === 0} />
+          ))}
+        </div>
+      ) : (
+        !card.error && <EmptyState text="Scorecard will appear once the match starts." />
+      )}
+
+      {live && <p className="mt-4 text-center text-xs text-slate-500">Scorecard refreshes every minute.</p>}
+    </>
+  );
+}
