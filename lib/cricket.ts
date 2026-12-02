@@ -428,11 +428,28 @@ const NOT_FOR_US = /\bu-?19\b|under-?19|softball|legends|masters|veterans/i;
 // "international" (a Test nation playing Tests/ODIs), "first-class" (domestic list), or null.
 function seriesKind(s: RawSeries): "international" | "first-class" | null {
   if (isWomens(s.name) || NOT_FOR_US.test(s.name)) return null;
-  const start = Date.parse(s.startDate || "");
+  const start = parseSeriesDate(s.startDate || "");
   if (!Number.isFinite(start) || start > Date.now() + 125 * DAY_MS || start < Date.now() - 240 * DAY_MS) return null;
   if (isFirstClassSeries(s.name) && !LIMITED_OVERS_NAME.test(s.name)) return "first-class";
   const nation = TEST_NATIONS.some((t) => new RegExp(`\\b${t.name}\\b`, "i").test(s.name));
   return nation && ((s.test ?? 0) > 0 || (s.odi ?? 0) > 0) ? "international" : null;
+}
+
+// Series start dates are usually "2027-01-16", but sometimes just "Jan 16" with no year.
+// For those, pick the year that puts the date closest to today.
+function parseSeriesDate(text: string): number {
+  if (/^\d{4}-\d{2}-\d{2}/.test(text)) return Date.parse(text);
+  const year = new Date().getUTCFullYear();
+  const options = [year - 1, year, year + 1].map((y) => Date.parse(`${text} ${y} UTC`)).filter(Number.isFinite);
+  if (options.length === 0) return NaN;
+  return options.reduce((best, t) => (Math.abs(t - Date.now()) < Math.abs(best - Date.now()) ? t : best));
+}
+
+// The provider sometimes lists the same series more than once under different ids, so
+// the same match can appear twice. Same format, same teams, same day = same match.
+function matchKey(m: Match): string {
+  const teams = m.teams.map((t) => t.name.toLowerCase()).sort().join("|");
+  return `${m.format}|${teams}|${m.startTime.slice(0, 10)}`;
 }
 
 const DURATION_DAYS: Record<Format, number> = { Test: 5, "First-class": 4, ODI: 1 };
@@ -547,11 +564,13 @@ export async function getMatches({ withSchedule = false } = {}): Promise<Result<
   );
 
   if (withSchedule) {
-    const known = new Set(data.map((m) => m.id));
+    // Live/recent data wins; schedule entries only fill gaps, without duplicates.
+    const known = new Set([...data.map((m) => m.id), ...data.map(matchKey)]);
     try {
       for (const m of await loadSchedule()) {
-        if (!known.has(m.id)) {
+        if (!known.has(m.id) && !known.has(matchKey(m))) {
           known.add(m.id);
+          known.add(matchKey(m));
           data.push(m);
         }
       }
