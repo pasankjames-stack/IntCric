@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   // /api/debug?news=1 shows the news feeds instead (no CricketData requests).
   if (params.get("news")) {
-    return NextResponse.json({ feeds: await getNewsDebug() }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(await getNewsDebug(), { headers: { "Cache-Control": "no-store" } });
   }
   const q = params.get("q")?.toLowerCase();
   const info = await getDebugInfo();
