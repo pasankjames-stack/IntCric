@@ -104,11 +104,43 @@ export type RawScorecard = {
 // Every response also carries "info" with today's request count and the daily limit.
 type ApiInfo = { hitsToday?: number; hitsUsed?: number; hitsLimit?: number };
 
-async function callApi<T>(path: string, params: Record<string, string> = {}): Promise<T> {
-  return (await callApiWithInfo<T>(path, params)).data;
+// keepFor: for calls made outside unstable_cache (the occasional lookups of
+// slow-changing data), how long the response may be saved. Ready-made pages can't make
+// unsaved requests while they rebuild, so those calls must pass this.
+async function callApi<T>(path: string, params: Record<string, string> = {}, keepFor?: number): Promise<T> {
+  return (await callApiWithInfo<T>(path, params, keepFor)).data;
 }
 
-async function callApiWithInfo<T>(path: string, params: Record<string, string> = {}): Promise<{ data: T; info?: ApiInfo }> {
+async function callApiWithInfo<T>(
+  path: string,
+  params: Record<string, string> = {},
+  keepFor?: number,
+): Promise<{ data: T; info?: ApiInfo }> {
+  if (keepFor) {
+    // Saved via unstable_cache rather than the fetch cache, so error replies
+    // ("Blocked", daily limit) are never saved: a thrown error isn't cached.
+    return unstable_cache(() => fetchApi<T>(path, params), ["api-call", path, JSON.stringify(params)], {
+      revalidate: keepFor,
+    })();
+  }
+  return fetchApi<T>(path, params);
+}
+
+// Identical requests already on their way (e.g. several pages built at once) are shared
+// instead of being sent again.
+const inFlightRequests = new Map<string, Promise<{ data: unknown; info?: ApiInfo }>>();
+
+function fetchApi<T>(path: string, params: Record<string, string>): Promise<{ data: T; info?: ApiInfo }> {
+  const id = `${path}?${new URLSearchParams(params)}`;
+  let request = inFlightRequests.get(id);
+  if (!request) {
+    request = sendApiRequest(path, params).finally(() => inFlightRequests.delete(id));
+    inFlightRequests.set(id, request);
+  }
+  return request as Promise<{ data: T; info?: ApiInfo }>;
+}
+
+async function sendApiRequest(path: string, params: Record<string, string>): Promise<{ data: unknown; info?: ApiInfo }> {
   const key = apiKey();
   if (!key) throw new Error("No API key");
   // CricketData blocks the key for a while after too many requests. Don't keep knocking.
@@ -127,7 +159,7 @@ async function callApiWithInfo<T>(path: string, params: Record<string, string> =
     }
     throw new Error(reason);
   }
-  return { data: json.data as T, info: json.info };
+  return { data: json.data, info: json.info };
 }
 
 // ---- Protecting the free plan ----
@@ -155,16 +187,21 @@ async function stored<T>(key: string[], ttlSeconds: number, value?: T): Promise<
 let blockedUntilHere = 0; // fast path for this server instance
 const blockWindow = () => Math.floor(Date.now() / (BLOCK_MINUTES * 60_000));
 
+let notBlockedUntil = 0; // "not blocked" is trusted for 20s, to avoid re-checking every request
+
 async function isBlocked(): Promise<boolean> {
   if (Date.now() < blockedUntilHere) return true;
+  if (Date.now() < notBlockedUntil) return false;
   const w = blockWindow();
   const untils = await Promise.all([w, w - 1].map((x) => stored<number>(["api-blocked", String(x)], BLOCK_MINUTES * 120)));
   const until = Math.max(0, ...untils.map((u) => u ?? 0));
   if (until > Date.now()) blockedUntilHere = until;
+  else notBlockedUntil = Date.now() + 20_000;
   return until > Date.now();
 }
 
 async function markBlocked(): Promise<void> {
+  notBlockedUntil = 0;
   blockedUntilHere = Date.now() + BLOCK_MINUTES * 60_000;
   await stored(["api-blocked", String(blockWindow())], BLOCK_MINUTES * 120, blockedUntilHere);
 }
@@ -173,7 +210,7 @@ async function markBlocked(): Promise<void> {
 // (series lists, older results, unlabelled matches). Everything fetched is stored, so
 // long lists fill in over a few visits instead of in one burst.
 const NEW_REQUESTS_PER_LOAD = 3;
-type Budget = { left: number };
+type Budget = { left: number; skipped?: boolean }; // skipped: something wasn't fetched for lack of budget
 const newBudget = (): Budget => ({ left: NEW_REQUESTS_PER_LOAD });
 
 // Stored data for the current period; otherwise fetch it if the budget allows; otherwise
@@ -193,18 +230,31 @@ async function budgeted<T>(name: string, id: string, periodSeconds: number, budg
       // fall through to the previous copy
     }
   }
+  budget.skipped = true;
   return stored<T>([name, id, String(period - 1)], ttl);
 }
 
-const cachedScores = unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cricScore"], {
-  revalidate: FIXTURES_CACHE,
-});
+// If the same data is already being fetched (e.g. several pages built at once), wait for
+// that instead of making another CricketData request.
+function shareInFlight<T>(fn: () => Promise<T>): () => Promise<T> {
+  let inFlight: Promise<T> | null = null;
+  return () => {
+    inFlight ??= fn().finally(() => {
+      inFlight = null;
+    });
+    return inFlight;
+  };
+}
+
+const cachedScores = shareInFlight(
+  unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cricScore"], { revalidate: FIXTURES_CACHE }),
+);
 
 // Keeps the response's "info" too, which is where the daily usage figures come from.
-const cachedCurrentWithInfo = unstable_cache(
-  () => callApiWithInfo<RawScorecard[]>("currentMatches", { offset: "0" }),
-  ["currentMatches-info"],
-  { revalidate: CURRENT_CACHE },
+const cachedCurrentWithInfo = shareInFlight(
+  unstable_cache(() => callApiWithInfo<RawScorecard[]>("currentMatches", { offset: "0" }), ["currentMatches-info"], {
+    revalidate: CURRENT_CACHE,
+  }),
 );
 
 const cachedCurrent = async () => (await cachedCurrentWithInfo()).data;
@@ -241,7 +291,7 @@ async function resolveBlankFormat(raw: RawScore, cur?: RawScorecard, budget: Bud
   const fromScores = formatFromScores([raw.t1s, raw.t2s], raw.ms === "result", raw.t1, raw.t2);
   if (fromScores) return fromScores;
   try {
-    const info = await budgeted("type-info", raw.id, 24 * 60 * 60, budget, () => callApi<RawScorecard>("match_info", { id: raw.id }));
+    const info = await budgeted("type-info", raw.id, 24 * 60 * 60, budget, () => callApi<RawScorecard>("match_info", { id: raw.id }, 24 * 60 * 60));
     if (!info) return null;
     const type = (info.matchType || "").toLowerCase();
     if (type) return classify({ matchType: type, series: raw.series, t1: raw.t1, t2: raw.t2 });
@@ -267,7 +317,7 @@ async function fillMissingInnings(matches: Match[]): Promise<Match[]> {
       if (budget.left <= 0) return m;
       budget.left--;
       try {
-        const info = await callApi<RawScorecard>("match_info", { id: m.id });
+        const info = await callApi<RawScorecard>("match_info", { id: m.id }, 24 * 60 * 60);
         const result = withInnings(m, info);
         if (result && result.allInnings) await rememberedTeams(m.id, result.teams);
         return result ? { ...result, status: info.status || m.status } : null;
@@ -550,10 +600,10 @@ type RawSeries = { id: string; name: string; startDate?: string; endDate?: strin
 type RawSeriesInfo = { matchList?: (RawScorecard & { date?: string })[] };
 
 const seriesPage = (offset: string, budget: Budget) =>
-  budgeted("series-list", offset, SERIES_LIST_CACHE, budget, () => callApi<RawSeries[]>("series", { offset }));
+  budgeted("series-list", offset, SERIES_LIST_CACHE, budget, () => callApi<RawSeries[]>("series", { offset }, SERIES_LIST_CACHE));
 
 const seriesInfo = (id: string, budget: Budget) =>
-  budgeted("series-info", id, SERIES_INFO_CACHE, budget, () => callApi<RawSeriesInfo>("series_info", { id }));
+  budgeted("series-info", id, SERIES_INFO_CACHE, budget, () => callApi<RawSeriesInfo>("series_info", { id }, SERIES_INFO_CACHE));
 
 const NOT_FOR_US = /\bu-?19\b|under-?19|softball|legends|masters|veterans|domestic|one-?day cup|one-?day challenge/i;
 
@@ -626,7 +676,20 @@ async function relevantSeries(budget: Budget): Promise<(RawSeries & { kind: stri
 
 // oneDayIds: games in A-team tours whose name says they're one-day ("2nd unofficial ODI").
 // The fixtures list has no names, so these let us drop them from it too.
+// The built schedule is saved as one item for 30 minutes (once it's complete), so most
+// page loads read one saved item instead of up to 30 separate series.
+const SCHEDULE_PERIOD = 30 * 60;
+
 async function loadSchedule(budget: Budget): Promise<{ matches: Match[]; oneDayIds: Set<string> }> {
+  const period = String(Math.floor(Date.now() / (SCHEDULE_PERIOD * 1000)));
+  const saved = await stored<{ matches: Match[]; oneDayIds: string[] }>(["schedule", period], SCHEDULE_PERIOD * 2);
+  if (saved) return { matches: saved.matches, oneDayIds: new Set(saved.oneDayIds) };
+  const built = await buildSchedule(budget);
+  if (!budget.skipped) await stored(["schedule", period], SCHEDULE_PERIOD * 2, { matches: built.matches, oneDayIds: [...built.oneDayIds] });
+  return built;
+}
+
+async function buildSchedule(budget: Budget): Promise<{ matches: Match[]; oneDayIds: Set<string> }> {
   const series = await relevantSeries(budget);
   const infos = await Promise.all(series.map((s) => seriesInfo(s.id, budget)));
   const oneDayIds = new Set<string>();

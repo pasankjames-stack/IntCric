@@ -13,7 +13,16 @@ import { breakLabel } from "@/lib/matchText";
 import DemoBadge from "@/components/DemoBadge";
 import FullScorecardLink from "@/components/FullScorecardLink";
 
-export const dynamic = "force-dynamic";
+// Served as a ready-made page and rebuilt in the background at most every 60s
+// (only when someone visits). Live scores data is cached separately in lib/, so this
+// doesn't add any CricketData requests.
+// No pages are built in advance; each is built on its first visit, then kept and
+// refreshed in the background like the other pages.
+export async function generateStaticParams() {
+  return [];
+}
+
+export const revalidate = 60;
 
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
