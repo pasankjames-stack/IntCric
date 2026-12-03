@@ -11,7 +11,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { BattingRow, BowlingRow, Format, Innings, Match, MatchState, Result, Scorecard } from "./types";
 import { TEST_NATIONS, cleanTeamName, isTestNation, isWomens } from "./teams";
-import { isFirstClassSeries } from "./competitions";
+import { isFirstClassSeries, isTourSeries } from "./competitions";
 import { mockScorecard, mockScores } from "./mock";
 import { DAY_MS } from "./time";
 
@@ -445,7 +445,12 @@ function withInnings(match: Match, cur: RawScorecard): Match | null {
   const names = match.teams.map((t) => t.name);
   const counts = match.teams.map((t) => inningsFor(t.name, names, score).length);
   const state = stateFrom(cur);
-  if (match.format === "First-class" && state === "result" && looksOneDay(cur.status || match.status, counts)) return null;
+  if (match.format === "First-class") {
+    // A-team tours mix formats: an "unofficial ODI" (by name) or a finished game where
+    // nobody batted twice was a one-day game. Domestic first-class games are never dropped.
+    if (/\bodi\b|one-?day|\bt20/i.test(cur.name || "")) return null;
+    if (isTourSeries(match.series) && state === "result" && looksOneDay(cur.status || match.status, counts)) return null;
+  }
   return {
     ...match,
     state,
@@ -515,7 +520,7 @@ function short(name: string): string | undefined {
 function normaliseScore(raw: RawScore, formatOverride?: Format): Match | null {
   const format = formatOverride ?? classify(raw);
   if (!format) return null;
-  if (format === "First-class" && raw.ms === "result" && looksOneDayFromScores(raw.status, [raw.t1s, raw.t2s])) return null;
+  if (format === "First-class" && raw.ms === "result" && isTourSeries(raw.series || "") && looksOneDayFromScores(raw.status, [raw.t1s, raw.t2s])) return null;
   return {
     id: raw.id,
     format,
@@ -550,7 +555,7 @@ const seriesPage = (offset: string, budget: Budget) =>
 const seriesInfo = (id: string, budget: Budget) =>
   budgeted("series-info", id, SERIES_INFO_CACHE, budget, () => callApi<RawSeriesInfo>("series_info", { id }));
 
-const NOT_FOR_US = /\bu-?19\b|under-?19|softball|legends|masters|veterans/i;
+const NOT_FOR_US = /\bu-?19\b|under-?19|softball|legends|masters|veterans|domestic|one-?day cup|one-?day challenge/i;
 
 // "international" (a Test nation playing Tests/ODIs), "first-class" (domestic list), or null.
 function seriesKind(s: RawSeries): "international" | "first-class" | null {
@@ -619,12 +624,21 @@ async function relevantSeries(budget: Budget): Promise<(RawSeries & { kind: stri
   return list.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "international" ? -1 : 1)).slice(0, MAX_SERIES);
 }
 
-async function loadSchedule(budget: Budget): Promise<Match[]> {
+// oneDayIds: games in A-team tours whose name says they're one-day ("2nd unofficial ODI").
+// The fixtures list has no names, so these let us drop them from it too.
+async function loadSchedule(budget: Budget): Promise<{ matches: Match[]; oneDayIds: Set<string> }> {
   const series = await relevantSeries(budget);
   const infos = await Promise.all(series.map((s) => seriesInfo(s.id, budget)));
-  return infos.flatMap((info, i) =>
-    (info?.matchList || []).map((m) => fromSeriesMatch(m, series[i].name)).filter((m): m is Match => m !== null),
+  const oneDayIds = new Set<string>();
+  const matches = infos.flatMap((info, i) =>
+    (info?.matchList || [])
+      .map((m) => {
+        if (/\bodi\b|one-?day|\bt20/i.test(m.name || "") && isTourSeries(series[i].name)) oneDayIds.add(m.id);
+        return fromSeriesMatch(m, series[i].name);
+      })
+      .filter((m): m is Match => m !== null),
   );
+  return { matches, oneDayIds };
 }
 
 // ---- Public functions used by pages and API routes ----
@@ -693,7 +707,12 @@ export async function getMatches({ withSchedule = false } = {}): Promise<Result<
     // Live/recent data wins; schedule entries only fill gaps, without duplicates.
     const known = new Set([...data.map((m) => m.id), ...data.map(matchKey)]);
     try {
-      for (const m of await loadSchedule(budget)) {
+      const schedule = await loadSchedule(budget);
+      // Drop A-team one-day games the fixtures list couldn't identify.
+      for (let i = data.length - 1; i >= 0; i--) {
+        if (data[i].format === "First-class" && schedule.oneDayIds.has(data[i].id)) data.splice(i, 1);
+      }
+      for (const m of schedule.matches) {
         if (!known.has(m.id) && !known.has(matchKey(m))) {
           known.add(m.id);
           known.add(matchKey(m));
