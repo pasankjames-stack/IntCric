@@ -26,6 +26,9 @@ export default function MatchCard({ match, favourites = [], timeOnly = false, co
   return (
     <Link
       href={`/match/${match.id}`}
+      // Don't preload match pages: lists can have dozens, and an unvisited match page
+      // can cost a CricketData request. They load when tapped.
+      prefetch={false}
       className={`block rounded-2xl border border-neutral-200 bg-neutral-50 active:bg-neutral-100 ${compact ? "px-3.5 py-2" : "p-4"}`}
     >
       <div className={`flex items-center justify-between gap-2 ${compact ? "mb-1.5" : "mb-3"}`}>

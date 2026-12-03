@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getMatches, getScorecard, matchLabel } from "@/lib/cricket";
+import { getMatches, getScorecard } from "@/lib/cricket";
+import { cricinfoLinkFor } from "@/lib/cricinfo";
 import { formatDateTime } from "@/lib/time";
 import FormatBadge from "@/components/FormatBadge";
 import LiveDot from "@/components/LiveDot";
@@ -12,7 +13,16 @@ import { breakLabel } from "@/lib/matchText";
 import DemoBadge from "@/components/DemoBadge";
 import FullScorecardLink from "@/components/FullScorecardLink";
 
-export const dynamic = "force-dynamic";
+// Served as a ready-made page and rebuilt in the background at most every 60s
+// (only when someone visits). Live scores data is cached separately in lib/, so this
+// doesn't add any CricketData requests.
+// No pages are built in advance; each is built on its first visit, then kept and
+// refreshed in the background like the other pages.
+export async function generateStaticParams() {
+  return [];
+}
+
+export const revalidate = 60;
 
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,6 +37,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const teams = sc?.teams.some((t) => t.score) ? sc.teams : (summary?.teams ?? sc?.teams ?? []);
   const status = summary?.status || sc?.status;
   const title = summary?.series || sc?.name || "Match";
+  // The exact ESPNcricinfo page for this match, from ESPNcricinfo's live-scores feed.
+  const cricinfoLink = await cricinfoLinkFor(id, teams.map((t) => t.name));
 
   return (
     <>
@@ -71,12 +83,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
       {/* Free plan: innings totals only, so offer the full scorecard elsewhere. */}
       {sc && sc.innings.length > 0 && !sc.innings.some((i) => i.batting.length > 0) && (
-        <FullScorecardLink
-          teams={teams.map((t) => t.name)}
-          label={summary?.label ?? matchLabel(sc.name || "")}
-          format={format}
-          startTime={summary?.startTime || sc?.startTime}
-        />
+        <FullScorecardLink href={cricinfoLink} finished={!live} />
       )}
 
       {live && <p className="mt-4 text-center text-xs text-neutral-500">Scores refresh every 2 minutes.</p>}

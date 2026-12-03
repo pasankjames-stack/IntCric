@@ -3,6 +3,7 @@
 // We only show the headline, a short summary and a link to the original article.
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { after } from "next/server";
 import { XMLParser } from "fast-xml-parser";
 import type { NewsItem, Result } from "./types";
 import { TEST_NATIONS, type Team } from "./teams";
@@ -155,41 +156,49 @@ async function articleImageLookup(link: string): Promise<{ status: number | stri
   }
 }
 
-// Found photos are kept for a day. "No photo" is remembered for an hour only, so a
-// temporary failure doesn't stick, and we don't retry on every page load meanwhile.
-const cachedFoundImage = unstable_cache(
-  async (link: string) => {
-    const { image } = await articleImageLookup(link);
-    if (!image) throw new Error("no image"); // throwing = nothing cached
-    return image;
-  },
-  ["article-image-found"],
-  { revalidate: 24 * 60 * 60 },
-);
+// Photos found on article pages are kept for a day; "no photo" is remembered for an
+// hour, so a temporary failure doesn't stick. Lookups run in the background after the
+// page has been sent (next/server's after()), so they never slow a page down: the first
+// visit shows what's already known, later visits get the photo.
 
-// Write-once flag in the server cache: call with mark=true to set, without to read.
-async function noImageFlag(link: string, mark = false): Promise<boolean> {
+// Write-once store in the server cache: pass a value to save it, omit it to read.
+async function writeOnce<T>(key: string[], ttl: number, value?: T): Promise<T | undefined> {
   try {
     return await unstable_cache(
       async () => {
-        if (!mark) throw new Error("not set");
-        return true;
+        if (value === undefined) throw new Error("not stored");
+        return value;
       },
-      ["article-image-none", link, String(Math.floor(Date.now() / 3_600_000))],
-      { revalidate: 60 * 60 },
+      key,
+      { revalidate: ttl },
     )();
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-async function cachedArticleImage(link: string): Promise<string | null> {
-  if (await noImageFlag(link)) return null;
+const hourKey = () => String(Math.floor(Date.now() / 3_600_000));
+const foundImage = (link: string, url?: string) => writeOnce(["article-image", link], 24 * 60 * 60, url);
+const noImage = (link: string, mark?: true) => writeOnce(["article-image-none", link, hourKey()], 60 * 60, mark);
+
+// url = photo known; null = known to have none (for now); undefined = not looked up yet.
+async function knownArticleImage(link: string): Promise<string | null | undefined> {
+  const [url, none] = await Promise.all([foundImage(link), noImage(link)]);
+  return url ?? (none ? null : undefined);
+}
+
+const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
+
+function lookUpImageLater(link: string) {
+  if (IS_BUILD) return;
   try {
-    return await cachedFoundImage(link);
+    after(async () => {
+      const { image } = await articleImageLookup(link);
+      if (image) await foundImage(link, image);
+      else await noImage(link, true);
+    });
   } catch {
-    await noImageFlag(link, true);
-    return null;
+    // Not inside a request (e.g. a script): skip.
   }
 }
 
@@ -197,8 +206,8 @@ async function cachedArticleImage(link: string): Promise<string | null> {
 const PHOTO_FALLBACK_HOURS = 24;
 
 // The headlines for the front page: the newest stories, preferring ones with a photo.
-// 1. Stories without a photo in their feed get one from their article page if possible
-//    (only the newest few are tried; results are cached).
+// 1. Stories without a photo in their feed use one from their article page if we've
+//    already found it; otherwise it's looked up in the background for next time.
 // 2. Pick the newest `count` stories from the last day that have a photo.
 // 3. If there aren't enough, fill up with the newest stories without one.
 // Shown newest first.
@@ -206,7 +215,12 @@ export async function getTopHeadlines(count = 3): Promise<NewsItem[]> {
   const { data, demo } = await getNews();
   if (demo) return data.slice(0, count);
   const candidates = await Promise.all(
-    data.slice(0, count + 2).map(async (n) => (n.image ? n : { ...n, image: (await cachedArticleImage(n.link)) ?? undefined })),
+    data.slice(0, count + 2).map(async (n) => {
+      if (n.image) return n;
+      const known = await knownArticleImage(n.link);
+      if (known === undefined) lookUpImageLater(n.link);
+      return known ? { ...n, image: known } : n;
+    }),
   );
   const pool = [...candidates, ...data.slice(count + 2)];
   const cutoff = Date.now() - PHOTO_FALLBACK_HOURS * 3_600_000;

@@ -8,7 +8,16 @@ import NewsList from "@/components/NewsList";
 import FavouriteButton from "@/components/FavouriteButton";
 import DemoBadge from "@/components/DemoBadge";
 
-export const dynamic = "force-dynamic";
+// Served as a ready-made page and rebuilt in the background at most every 120s
+// (only when someone visits). Team matches and news data is cached separately in lib/, so this
+// doesn't add any CricketData requests.
+// No pages are built in advance; each is built on its first visit, then kept and
+// refreshed in the background like the other pages.
+export async function generateStaticParams() {
+  return [];
+}
+
+export const revalidate = 120;
 
 export default async function TeamPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
