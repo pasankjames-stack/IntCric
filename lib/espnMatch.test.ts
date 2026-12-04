@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Match } from "./types";
-import { findEspnEvent, formatMatches, parseScorepanel, sameTeamName, shouldLookUp, type EspnEvent } from "./espnMatch";
+import { findEspnEvent, formatMatches, lookupMatchFromScorecard, parseScorepanel, reject, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
 
 const ev = (o: Partial<EspnEvent>): EspnEvent => ({
   id: "1",
@@ -132,5 +132,52 @@ describe("shouldLookUp", () => {
     expect(shouldLookUp(match({ state: "upcoming" }))).toBe(false);
     expect(shouldLookUp(match({ state: "live" }))).toBe(true);
     expect(shouldLookUp(match({ state: "result" }))).toBe(true);
+  });
+});
+
+describe("startsWithinADay", () => {
+  test("checks a saved ESPN start date against our match", () => {
+    expect(startsWithinADay("2026-12-04T11:30Z", match({}))).toBe(true);
+    expect(startsWithinADay("2026-12-05T11:00Z", match({}))).toBe(true);
+    expect(startsWithinADay("2026-12-06T11:30Z", match({}))).toBe(false);
+    expect(startsWithinADay("not a date", match({}))).toBe(false);
+  });
+});
+
+describe("reject", () => {
+  test("names the first rule an event fails, or undefined when it passes", () => {
+    expect(reject(match({}), ev({ classCard: "T20I", internationalClassId: "3" }))).toBe("format");
+    expect(reject(match({}), ev({ teams: ["South Africa A", "Bangladesh A"] }))).toBe("teams");
+    expect(reject(match({}), ev({ date: "2026-12-07T11:30Z" }))).toBe("date");
+    expect(reject(match({ label: "3rd ODI" }), ev({ description: "2nd ODI, ..." }))).toBe("match number");
+    expect(reject(match({}), ev({}))).toBeUndefined();
+  });
+});
+
+describe("lookupMatchFromScorecard", () => {
+  // A finished match CricketData no longer lists: the page only has its scorecard, but
+  // the remembered ESPN event must still be usable (spec: scorecards kept for 3 weeks).
+  const sc = {
+    id: "m9",
+    name: "New Zealand vs India, 2nd Test, India tour of New Zealand 2026",
+    format: "Test" as const,
+    ended: true,
+    status: "Match drawn",
+    startTime: "2026-11-27T22:00:00Z",
+    teams: [{ name: "New Zealand" }, { name: "India" }],
+    innings: [],
+  };
+
+  test("builds a finished match that can be looked up", () => {
+    const m = lookupMatchFromScorecard(sc)!;
+    expect(m).toMatchObject({ id: "m9", format: "Test", state: "result", startTime: "2026-11-27T22:00:00Z", label: "2nd Test" });
+    expect(m.teams.map((t) => t.name)).toEqual(["New Zealand", "India"]);
+    expect(shouldLookUp(m)).toBe(true);
+  });
+
+  test("returns undefined without format, start time or two teams", () => {
+    expect(lookupMatchFromScorecard({ ...sc, format: undefined })).toBeUndefined();
+    expect(lookupMatchFromScorecard({ ...sc, startTime: undefined })).toBeUndefined();
+    expect(lookupMatchFromScorecard({ ...sc, teams: [{ name: "New Zealand" }] })).toBeUndefined();
   });
 });

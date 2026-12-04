@@ -14,6 +14,7 @@ import { TEST_NATIONS, cleanTeamName, isTestNation, isWomens } from "./teams";
 import { isFirstClassSeries, isTourSeries } from "./competitions";
 import { mockScorecard, mockScores } from "./mock";
 import { DAY_MS } from "./time";
+import { matchLabel } from "./matchText";
 
 // ---- Cache times (seconds). Free tier is ~100 requests/day, so be careful. ----
 // "currentMatches" gives live and just-finished matches with every innings, so it drives
@@ -452,14 +453,6 @@ function seriesFromName(name: string): string {
 }
 
 // Overlay full innings data from currentMatches onto a match from the fixtures list.
-// "New Zealand vs India, 2nd Test, India tour of New Zealand" -> "2nd Test".
-// Also "Only Test", "3rd ODI", "1st unofficial Test". undefined if there's no number.
-export function matchLabel(text: string): string | undefined {
-  const m = text.match(/\b(\d+(?:st|nd|rd|th)|only)\s+(unofficial\s+)?(test|odi)\b/i);
-  if (!m) return undefined;
-  const num = m[1].toLowerCase() === "only" ? "Only" : m[1].toLowerCase();
-  return `${num} ${m[2] ? "unofficial " : ""}${m[3].toLowerCase() === "odi" ? "ODI" : "Test"}`;
-}
 
 // Lead, deficit or target, worked out from the innings in case the status doesn't say.
 function situationFrom(format: Format, teams: string[], score: RawInningsScore[], status: string): string | undefined {
