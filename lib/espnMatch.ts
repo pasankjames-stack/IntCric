@@ -1,0 +1,95 @@
+// Matching our matches to events in ESPN's scorepanel. Pure functions (no network),
+// so they're unit-tested in espnMatch.test.ts. Accuracy first: when in doubt, no match.
+// See docs/superpowers/specs/2026-12-04-in-app-scorecard-design.md.
+import type { Format, Match } from "./types";
+import { cleanTeamName, findTestNation } from "./teams";
+
+export type EspnEvent = {
+  id: string;
+  leagueId: string;
+  description: string; // "2nd ODI (D/N), Bangladesh tour of South Africa at Gqeberha, Dec 4 2026"
+  date: string; // ISO start time
+  classCard: string; // ESPN's generalClassCard: "Test", "ODI", "First-class", "T20I", "List A", ...
+  internationalClassId: string; // "1" Test, "2" ODI, "3" T20I, "0" not international
+  teams: [string, string];
+  state: "pre" | "in" | "post";
+  link?: string; // ESPN's own page for the match
+};
+
+type Obj = Record<string, unknown>;
+const obj = (x: unknown): Obj => (x && typeof x === "object" ? (x as Obj) : {});
+const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
+const str = (x: unknown): string => (typeof x === "string" ? x : "");
+
+// Reads ESPN's scorepanel JSON. Events missing anything we need are skipped.
+export function parseScorepanel(json: unknown): EspnEvent[] {
+  return arr(obj(json).scores).flatMap((group) =>
+    arr(obj(group).events).flatMap((raw) => {
+      const e = obj(raw);
+      const comp = obj(arr(e.competitions)[0]);
+      const cls = obj(comp.class);
+      const teams = arr(comp.competitors).map((c) => str(obj(obj(c).team).displayName));
+      const state = str(obj(obj(e.status).type).state);
+      const id = str(e.id);
+      const leagueId = str(e.leagueId);
+      if (!id || !leagueId || !str(e.date) || teams.length !== 2 || teams.some((t) => !t)) return [];
+      if (state !== "pre" && state !== "in" && state !== "post") return [];
+      const link = str(obj(arr(e.links)[0]).href) || undefined;
+      const event: EspnEvent = {
+        id,
+        leagueId,
+        description: str(e.description),
+        date: str(e.date),
+        classCard: str(cls.generalClassCard),
+        internationalClassId: str(cls.internationalClassId),
+        teams: [teams[0], teams[1]],
+        state,
+      };
+      if (link) event.link = link;
+      return [event];
+    }),
+  );
+}
+
+const normalise = (name: string) => cleanTeamName(name).toLowerCase().replace(/[^a-z]/g, "");
+
+// Exact match after normalising (case, punctuation, known aliases such as "Windies").
+// Never partial: "India" is not "India A", "Australia" is not "Western Australia".
+export function sameTeamName(a: string, b: string): boolean {
+  const nationA = findTestNation(a);
+  const nationB = findTestNation(b);
+  if (nationA || nationB) return nationA !== undefined && nationA === nationB;
+  return normalise(a) !== "" && normalise(a) === normalise(b);
+}
+
+// Our format against ESPN's match class. Anything else (T20, List A, ...) never matches.
+export function formatMatches(format: Format, ev: Pick<EspnEvent, "classCard" | "internationalClassId">): boolean {
+  if (format === "First-class") return ev.classCard === "First-class";
+  if (format === "ODI") return ev.classCard === "ODI";
+  return ev.classCard === "Test" || ev.internationalClassId === "1";
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The one ESPN event that is our match, or undefined if none or more than one fits.
+export function findEspnEvent(match: Match, events: EspnEvent[]): EspnEvent | undefined {
+  const [ours1, ours2] = match.teams.map((t) => t.name);
+  const start = Date.parse(match.startTime);
+  const label = match.label?.toLowerCase();
+  const fits = events.filter((ev) => {
+    if (!formatMatches(match.format, ev)) return false;
+    const [a, b] = ev.teams;
+    const teamsMatch = (sameTeamName(ours1, a) && sameTeamName(ours2, b)) || (sameTeamName(ours1, b) && sameTeamName(ours2, a));
+    if (!teamsMatch) return false;
+    if (!(Math.abs(Date.parse(ev.date) - start) <= DAY_MS)) return false;
+    if (label && !ev.description.toLowerCase().includes(label)) return false;
+    return true;
+  });
+  return fits.length === 1 ? fits[0] : undefined;
+}
+
+// Only look matches up once they've started: before that, the previous game between the
+// same teams is often still in ESPN's list and could be remembered by mistake.
+export function shouldLookUp(match: Match): boolean {
+  return match.state !== "upcoming";
+}
