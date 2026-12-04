@@ -1,0 +1,91 @@
+// ESPN data layer for the in-app scorecard: fetches and caches ESPN's public match data
+// (no CricketData requests). Matching and mapping are pure and live in espnMatch.ts and
+// espnScorecard.ts. Spec: docs/superpowers/specs/2026-12-04-in-app-scorecard-design.md.
+import "server-only";
+import { unstable_cache } from "next/cache";
+import type { Match } from "./types";
+import { findEspnEvent, parseScorepanel, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
+import { mapSummary, type EspnScorecard } from "./espnScorecard";
+
+// ESPN_API_BASE is only for testing against a fake server.
+const ESPN_BASE = process.env.ESPN_API_BASE || "https://site.web.api.espn.com/apis/site/v2";
+const TIMEOUT_MS = 5000;
+const PANEL_CACHE = 120; // seconds
+const LIVE_SUMMARY_CACHE = 120;
+const FINISHED_SUMMARY_CACHE = 24 * 60 * 60;
+const REMEMBER_FOR = 21 * 24 * 60 * 60;
+
+// Identical requests already on their way are shared instead of sent again.
+const inFlight = new Map<string, Promise<unknown>>();
+
+function fetchJson(url: string): Promise<unknown> {
+  let request = inFlight.get(url);
+  if (!request) {
+    request = fetch(url, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) })
+      .then((res) => {
+        if (!res.ok) throw new Error(`ESPN ${res.status}`);
+        return res.json();
+      })
+      .finally(() => inFlight.delete(url));
+    inFlight.set(url, request);
+  }
+  return request;
+}
+
+// All of these go through unstable_cache: ready-made (ISR) pages can't make unsaved
+// requests. A thrown error is never saved.
+const cachedPanel = unstable_cache(
+  async () => parseScorepanel(await fetchJson(`${ESPN_BASE}/sports/cricket/scorepanel`)),
+  ["espn-scorepanel"],
+  { revalidate: PANEL_CACHE },
+);
+
+async function summaryScorecard(leagueId: string, eventId: string, link: string): Promise<EspnScorecard> {
+  const json = await fetchJson(`${ESPN_BASE}/sports/cricket/${leagueId}/summary?event=${eventId}`);
+  const scorecard = mapSummary(json, link || undefined);
+  if (!scorecard) throw new Error("No scorecard in ESPN summary");
+  return scorecard;
+}
+
+const liveScorecard = unstable_cache(summaryScorecard, ["espn-scorecard-live"], { revalidate: LIVE_SUMMARY_CACHE });
+const finishedScorecard = unstable_cache(summaryScorecard, ["espn-scorecard-final"], { revalidate: FINISHED_SUMMARY_CACHE });
+
+type SavedEvent = Pick<EspnEvent, "id" | "leagueId" | "date" | "link">;
+
+// Write-once store in the server cache: pass a value to save it, omit it to read.
+async function rememberedEvent(matchId: string, value?: SavedEvent): Promise<SavedEvent | undefined> {
+  try {
+    return await unstable_cache(
+      async () => {
+        if (!value) throw new Error("not stored");
+        return value;
+      },
+      ["espn-event", matchId],
+      { revalidate: REMEMBER_FOR },
+    )();
+  } catch {
+    return undefined;
+  }
+}
+
+// The full ESPN scorecard for one of our matches, or undefined (never throws).
+// undefined when: the paid CricketData scorecard is on, the match hasn't started, no
+// single ESPN event matches exactly, or ESPN is unreachable.
+export async function getEspnScorecard(match: Match): Promise<EspnScorecard | undefined> {
+  if (process.env.CRICKET_FULL_SCORECARD?.trim().toLowerCase() === "true") return undefined;
+  if (!shouldLookUp(match)) return undefined;
+  try {
+    let event = await rememberedEvent(match.id);
+    if (event && !startsWithinADay(event.date, match)) event = undefined;
+    if (!event) {
+      const found = findEspnEvent(match, await cachedPanel());
+      if (!found) return undefined;
+      event = { id: found.id, leagueId: found.leagueId, date: found.date, link: found.link };
+      await rememberedEvent(match.id, event);
+    }
+    const load = match.state === "result" ? finishedScorecard : liveScorecard;
+    return await load(event.leagueId, event.id, event.link ?? "");
+  } catch {
+    return undefined;
+  }
+}

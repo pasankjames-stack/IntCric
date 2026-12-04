@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Match } from "./types";
-import { findEspnEvent, formatMatches, parseScorepanel, sameTeamName, shouldLookUp, type EspnEvent } from "./espnMatch";
+import { findEspnEvent, formatMatches, parseScorepanel, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
 
 const ev = (o: Partial<EspnEvent>): EspnEvent => ({
   id: "1",
@@ -132,5 +132,14 @@ describe("shouldLookUp", () => {
     expect(shouldLookUp(match({ state: "upcoming" }))).toBe(false);
     expect(shouldLookUp(match({ state: "live" }))).toBe(true);
     expect(shouldLookUp(match({ state: "result" }))).toBe(true);
+  });
+});
+
+describe("startsWithinADay", () => {
+  test("checks a saved ESPN start date against our match", () => {
+    expect(startsWithinADay("2026-12-04T11:30Z", match({}))).toBe(true);
+    expect(startsWithinADay("2026-12-05T11:00Z", match({}))).toBe(true);
+    expect(startsWithinADay("2026-12-06T11:30Z", match({}))).toBe(false);
+    expect(startsWithinADay("not a date", match({}))).toBe(false);
   });
 });
