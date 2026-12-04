@@ -39,3 +39,12 @@ export function situationLine(match: Match): string | undefined {
   if (SITUATION.test(text) || !match.situation) return text || match.situation;
   return text ? `${text} · ${match.situation}` : match.situation;
 }
+
+// "New Zealand vs India, 2nd Test, India tour of New Zealand" -> "2nd Test".
+// Also "Only Test", "3rd ODI", "1st unofficial Test". undefined if there's no number.
+export function matchLabel(text: string): string | undefined {
+  const m = text.match(/\b(\d+(?:st|nd|rd|th)|only)\s+(unofficial\s+)?(test|odi)\b/i);
+  if (!m) return undefined;
+  const num = m[1].toLowerCase() === "only" ? "Only" : m[1].toLowerCase();
+  return `${num} ${m[2] ? "unofficial " : ""}${m[3].toLowerCase() === "odi" ? "ODI" : "Test"}`;
+}

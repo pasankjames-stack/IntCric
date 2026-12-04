@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getMatches, getScorecard } from "@/lib/cricket";
 import { cricinfoLinkFor } from "@/lib/cricinfo";
 import { getEspnScorecard } from "@/lib/espn";
+import { lookupMatchFromScorecard } from "@/lib/espnMatch";
 import { formatDateTime } from "@/lib/time";
 import FormatBadge from "@/components/FormatBadge";
 import LiveDot from "@/components/LiveDot";
@@ -43,7 +44,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   // match (lib/espn.ts). Its header scores and toss are used too, so they always agree
   // with the cards. Otherwise the page shows CricketData's innings totals as before.
   const hasDetail = sc?.innings.some((i) => i.batting.length > 0) ?? false;
-  const espn = !hasDetail && summary ? await getEspnScorecard(summary) : undefined;
+  // A finished match CricketData no longer lists still uses its remembered ESPN event.
+  const lookup = summary ?? (sc ? lookupMatchFromScorecard(sc) : undefined);
+  const espn = !hasDetail && lookup ? await getEspnScorecard(lookup) : undefined;
 
   // Prefer the scorecard's teams: they include every innings, not just the latest.
   const teams = espn?.teams.some((t) => t.score)

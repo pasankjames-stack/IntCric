@@ -1,8 +1,9 @@
 // Matching our matches to events in ESPN's scorepanel. Pure functions (no network),
 // so they're unit-tested in espnMatch.test.ts. Accuracy first: when in doubt, no match.
 // See docs/superpowers/specs/2026-12-04-in-app-scorecard-design.md.
-import type { Format, Match } from "./types";
+import type { Format, Match, Scorecard } from "./types";
 import { cleanTeamName, findTestNation } from "./teams";
+import { matchLabel } from "./matchText";
 
 export type EspnEvent = {
   id: string;
@@ -98,4 +99,23 @@ export function findEspnEvent(match: Match, events: EspnEvent[]): EspnEvent | un
 // same teams is often still in ESPN's list and could be remembered by mistake.
 export function shouldLookUp(match: Match): boolean {
   return match.state !== "upcoming";
+}
+
+// A finished match CricketData no longer lists only has its scorecard on the match page.
+// This builds enough of a Match from it to use the remembered ESPN event, so finished
+// matches keep their ESPN scorecard for the 3 weeks the spec promises.
+export function lookupMatchFromScorecard(sc: Pick<Scorecard, "id" | "name" | "format" | "ended" | "status" | "startTime" | "teams">): Match | undefined {
+  if (!sc.format || !sc.startTime || sc.teams.length !== 2) return undefined;
+  const match: Match = {
+    id: sc.id,
+    format: sc.format,
+    state: sc.ended ? "result" : "live",
+    series: sc.name,
+    startTime: sc.startTime,
+    status: sc.status,
+    teams: [{ name: sc.teams[0].name }, { name: sc.teams[1].name }],
+  };
+  const label = matchLabel(sc.name);
+  if (label) match.label = label;
+  return match;
 }
