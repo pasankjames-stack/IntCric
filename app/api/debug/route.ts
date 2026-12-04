@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server";
 import { getDebugInfo } from "@/lib/cricket";
 import { getNewsDebug } from "@/lib/news";
-import { probeCricinfoLinks, probeCricinfoSources } from "@/lib/cricinfoProbe";
+import { probeCricinfoLinks, probeCricinfoSources, probeEspnScorecards } from "@/lib/cricinfoProbe";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +15,10 @@ export async function GET(request: Request) {
     return NextResponse.json(await getNewsDebug(), { headers: { "Cache-Control": "no-store" } });
   }
   // /api/debug?cricinfo=1 checks which sources give ESPNcricinfo match numbers.
+  // /api/debug?espn=1 checks whether ESPN's match data includes full scorecards.
+  if (params.get("espn")) {
+    return NextResponse.json(await probeEspnScorecards(), { headers: { "Cache-Control": "no-store" } });
+  }
   // /api/debug?cricinfo=2 checks where ESPNcricinfo match links actually lead.
   if (params.get("cricinfo") === "2") {
     return NextResponse.json({ matches: await probeCricinfoLinks() }, { headers: { "Cache-Control": "no-store" } });
