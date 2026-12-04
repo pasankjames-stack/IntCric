@@ -90,7 +90,15 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
   const players = rosters.flatMap((r) =>
     arr(r.roster).map((p) => ({ team: str(obj(r.team).displayName), name: str(obj(obj(p).athlete).displayName), linescores: arr(obj(p).linescores).map(obj) })),
   );
-  const entryFor = (linescores: Obj[], period: number) => obj(arr(linescores.find((l) => num(l.period) === period)?.linescores)[0]);
+  // All of a player's entries for one innings. Batting and bowling are recognised from the
+  // figures themselves, not from where the entry sits or optional markers.
+  const entriesFor = (linescores: Obj[], period: number) => arr(linescores.find((l) => num(l.period) === period)?.linescores).map(obj);
+  const battingEntry = (linescores: Obj[], period: number) => entriesFor(linescores, period).find((e) => statsOf(e).batted === "1");
+  const bowlingEntry = (linescores: Obj[], period: number) =>
+    entriesFor(linescores, period).find((e) => {
+      const s = statsOf(e);
+      return s.conceded !== undefined && (num(s.balls) > 0 || Number.parseFloat(s.overs ?? "0") > 0);
+    });
 
   const teamInningsCount = new Map<string, number>();
   const innings: Innings[] = totals.map((t) => {
@@ -100,9 +108,9 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
     const batting: (BattingRow & { order: number })[] = players
       .filter((p) => p.team === t.team)
       .flatMap((p) => {
-        const e = entryFor(p.linescores, t.period);
+        const e = battingEntry(p.linescores, t.period);
+        if (!e) return [];
         const s = statsOf(e);
-        if (s.batted !== "1") return [];
         return [
           {
             order: num(s.battingPosition),
@@ -121,9 +129,9 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
     const bowling: (BowlingRow & { order: number })[] = players
       .filter((p) => p.team !== t.team)
       .flatMap((p) => {
-        const e = entryFor(p.linescores, t.period);
+        const e = bowlingEntry(p.linescores, t.period);
+        if (!e) return [];
         const s = statsOf(e);
-        if (!e.bowling || s.bowled !== "1") return [];
         return [
           {
             order: num(obj(e.bowling).order) || num(s.bowlingPosition),

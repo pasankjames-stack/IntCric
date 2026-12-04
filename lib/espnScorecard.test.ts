@@ -80,3 +80,49 @@ describe("mapSummary with the live API's stat lists", () => {
     expect(mapSummary(toRawStats(fixture))).toEqual(mapSummary(fixture));
   });
 });
+
+// On live ESPN data bowling rows came out empty (/api/debug?espn=check, 4 Dec), while
+// batting worked. Bowling must be recognised from the figures themselves, wherever the
+// entry sits and whether or not ESPN includes the "bowling" marker or "bowled" stat.
+function bowlingVariant(change: (entry: Record<string, unknown>) => Record<string, unknown>[]): unknown {
+  const copy = JSON.parse(JSON.stringify(fixture));
+  for (const roster of copy.rosters) {
+    for (const player of roster.roster) {
+      for (const period of player.linescores) {
+        const entry = period.linescores[0];
+        if (entry.bowling) period.linescores = change(entry);
+      }
+    }
+  }
+  return copy;
+}
+
+describe("mapSummary finds bowling figures in live-data variants", () => {
+  const expected = ["Liam Hatcher", "Sean Abbott", "Nathan Lyon"];
+  const names = (json: unknown) => mapSummary(json)!.innings[1].bowling.map((b) => b.name);
+
+  test("without the bowling marker", () => {
+    expect(names(bowlingVariant(({ bowling: _b, ...rest }) => [rest]))).toEqual(expected);
+  });
+
+  test("without the bowled stat", () => {
+    const withoutBowled = (e: Record<string, unknown>) => {
+      const c = JSON.parse(JSON.stringify(e));
+      delete c.statistics.categories[0].stats.bowled;
+      return [c];
+    };
+    expect(names(bowlingVariant(withoutBowled))).toEqual(expected);
+  });
+
+  test("when a fielding entry comes first", () => {
+    const fieldingFirst = (e: Record<string, unknown>) => {
+      const fielding = { order: 0, statistics: { categories: [{ name: "general", stats: { balls: "0", bowled: "0", conceded: "0", overs: "0", wickets: "0" } }] } };
+      return [fielding, e];
+    };
+    expect(names(bowlingVariant(fieldingFirst))).toEqual(expected);
+  });
+
+  test("ignores fielders who didn't bowl", () => {
+    expect(mapSummary(fixture)!.innings[1].bowling.map((b) => b.name)).not.toContain("Oliver Davies");
+  });
+});

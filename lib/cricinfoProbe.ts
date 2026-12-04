@@ -239,7 +239,8 @@ export async function probeEspnCheck() {
       for (const p of (r.roster as AnyObj[]) ?? []) {
         for (const l of (p.linescores as AnyObj[]) ?? []) {
           const inner = (l.linescores as AnyObj[]) ?? [];
-          if (inner.some((e) => "bowling" in e || JSON.stringify(e).includes('"conceded"'))) {
+          // A real bowler: an entry that bowled at least one ball.
+          if (inner.some((e) => /"name":"balls","value":[1-9]/.test(JSON.stringify(e)) && JSON.stringify(e).includes('"conceded"'))) {
             rawBowlerEntry = { team: (r.team as AnyObj)?.displayName, player: (p.athlete as AnyObj)?.displayName, period: l.period, entries: JSON.stringify(inner).slice(0, 3000) };
             break;
           }

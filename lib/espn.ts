@@ -4,13 +4,14 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Match } from "./types";
-import { findEspnEvent, parseScorepanel, reject, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
+import { espnDatesFor, findEspnEvent, parseScorepanel, reject, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
 import { mapSummary, type EspnScorecard } from "./espnScorecard";
 
 // ESPN_API_BASE is only for testing against a fake server.
 const ESPN_BASE = process.env.ESPN_API_BASE || "https://site.web.api.espn.com/apis/site/v2";
 const TIMEOUT_MS = 5000;
 const PANEL_CACHE = 120; // seconds
+const DATE_PANEL_CACHE = 6 * 60 * 60; // a past date's match list rarely changes
 const LIVE_SUMMARY_CACHE = 120;
 const FINISHED_SUMMARY_CACHE = 24 * 60 * 60;
 const REMEMBER_FOR = 21 * 24 * 60 * 60;
@@ -39,6 +40,24 @@ const cachedPanel = unstable_cache(
   ["espn-scorepanel"],
   { revalidate: PANEL_CACHE },
 );
+
+// ESPN's match list for one date (YYYYMMDD), for results no longer in the current list.
+const cachedPanelForDate = unstable_cache(
+  async (ymd: string) => parseScorepanel(await fetchJson(`${ESPN_BASE}/sports/cricket/scorepanel?dates=${ymd}`)),
+  ["espn-scorepanel-date"],
+  { revalidate: DATE_PANEL_CACHE },
+);
+
+// The ESPN event for our match: the current list first, then the lists for its dates.
+async function findEvent(match: Match): Promise<EspnEvent | undefined> {
+  const current = findEspnEvent(match, await cachedPanel());
+  if (current) return current;
+  for (const ymd of espnDatesFor(match)) {
+    const found = findEspnEvent(match, await cachedPanelForDate(ymd));
+    if (found) return found;
+  }
+  return undefined;
+}
 
 async function summaryScorecard(leagueId: string, eventId: string, link: string): Promise<EspnScorecard> {
   const json = await fetchJson(`${ESPN_BASE}/sports/cricket/${leagueId}/summary?event=${eventId}`);
@@ -78,7 +97,7 @@ export async function getEspnScorecard(match: Match): Promise<EspnScorecard | un
     let event = await rememberedEvent(match.id);
     if (event && !startsWithinADay(event.date, match)) event = undefined;
     if (!event) {
-      const found = findEspnEvent(match, await cachedPanel());
+      const found = await findEvent(match);
       if (!found) return undefined;
       event = { id: found.id, leagueId: found.leagueId, date: found.date, link: found.link };
       await rememberedEvent(match.id, event);

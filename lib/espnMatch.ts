@@ -119,3 +119,12 @@ export function lookupMatchFromScorecard(sc: Pick<Scorecard, "id" | "name" | "fo
   if (label) match.label = label;
   return match;
 }
+
+// ESPN's scorepanel can list the matches of a past date (scorepanel?dates=YYYYMMDD).
+// For results no longer in its current list we ask for the start date and the day after.
+export function espnDatesFor(match: Match): string[] {
+  const start = Date.parse(match.startTime);
+  if (!Number.isFinite(start)) return [];
+  const ymd = (t: number) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
+  return [ymd(start), ymd(start + DAY_MS)];
+}
