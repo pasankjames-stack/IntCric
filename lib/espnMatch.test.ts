@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Match } from "./types";
-import { findEspnEvent, formatMatches, lookupMatchFromScorecard, parseScorepanel, reject, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
+import { espnDatesFor, findEspnEvent, formatMatches, lookupMatchFromScorecard, parseScorepanel, reject, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
 
 const ev = (o: Partial<EspnEvent>): EspnEvent => ({
   id: "1",
@@ -179,5 +179,15 @@ describe("lookupMatchFromScorecard", () => {
     expect(lookupMatchFromScorecard({ ...sc, format: undefined })).toBeUndefined();
     expect(lookupMatchFromScorecard({ ...sc, startTime: undefined })).toBeUndefined();
     expect(lookupMatchFromScorecard({ ...sc, teams: [{ name: "New Zealand" }] })).toBeUndefined();
+  });
+});
+
+describe("espnDatesFor", () => {
+  test("gives the start date and the day after, as ESPN's YYYYMMDD", () => {
+    expect(espnDatesFor(match({ startTime: "2026-11-27T22:00:00Z" }))).toEqual(["20261127", "20261128"]);
+    expect(espnDatesFor(match({ startTime: "2026-12-31T23:30:00Z" }))).toEqual(["20261231", "20270101"]);
+  });
+  test("is empty for a bad date", () => {
+    expect(espnDatesFor(match({ startTime: "" }))).toEqual([]);
   });
 });
