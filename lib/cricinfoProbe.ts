@@ -84,3 +84,74 @@ export async function probeCricinfoLinks() {
     }),
   );
 }
+
+// /api/debug?espn=1: does ESPN's own match data include full scorecards (batting,
+// bowling, dismissals)? If so, the app could show the scorecard itself.
+// Uses no CricketData requests.
+type AnyObj = Record<string, unknown>;
+const keysOf = (x: unknown) => (x && typeof x === "object" ? Object.keys(x as AnyObj) : []);
+const clip = (x: unknown, n = 1500) => (x === undefined ? null : JSON.stringify(x).slice(0, n));
+
+export async function probeEspnScorecards() {
+  const panel = (await fetch("https://site.web.api.espn.com/apis/site/v2/sports/cricket/scorepanel", { cache: "no-store" }).then((r) => r.json())) as {
+    scores?: { events?: AnyObj[] }[];
+  };
+  const events = (panel.scores ?? []).flatMap((g) => g.events ?? []);
+  const summary = events.slice(0, 40).map((e) => {
+    const comp = ((e.competitions as AnyObj[]) ?? [])[0] ?? {};
+    return {
+      id: e.id,
+      leagueId: e.leagueId,
+      name: e.name,
+      description: e.description,
+      date: e.date,
+      class: comp.class,
+      teams: ((comp.competitors as AnyObj[]) ?? []).map((c) => (c.team as AnyObj)?.displayName),
+      state: ((e.status as AnyObj)?.type as AnyObj)?.state,
+      links: ((e.links as AnyObj[]) ?? []).map((l) => l.href),
+    };
+  });
+
+  // Prefer a live or finished Test / first-class match, then any started match.
+  const isLong = (s: (typeof summary)[number]) => /test|first/i.test(JSON.stringify(s.class ?? ""));
+  const pick =
+    summary.find((s) => isLong(s) && s.state === "in") ??
+    summary.find((s) => isLong(s) && s.state === "post") ??
+    summary.find((s) => s.state === "in" || s.state === "post");
+
+  const tries: AnyObj[] = [];
+  if (pick) {
+    for (const base of ["https://site.web.api.espn.com/apis/site/v2", "https://site.api.espn.com/apis/site/v2"]) {
+      const url = `${base}/sports/cricket/${pick.leagueId}/summary?event=${pick.id}`;
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        const text = await res.text();
+        let json: AnyObj = {};
+        try {
+          json = JSON.parse(text);
+        } catch {}
+        const rosters = (json.rosters as AnyObj[]) ?? [];
+        const firstPlayer = ((rosters[0]?.roster as AnyObj[]) ?? [])[0];
+        const matchcards = json.matchcards as AnyObj[] | undefined;
+        tries.push({
+          url,
+          status: res.status,
+          bytes: text.length,
+          topLevelKeys: keysOf(json),
+          headerSample: clip(json.header, 800),
+          rosterTeams: rosters.length,
+          playersInFirstRoster: ((rosters[0]?.roster as AnyObj[]) ?? []).length,
+          firstPlayerKeys: keysOf(firstPlayer),
+          firstPlayerSample: clip(firstPlayer, 2500),
+          matchcardsCount: Array.isArray(matchcards) ? matchcards.length : null,
+          matchcardsSample: clip(matchcards?.[0], 2500),
+          notesSample: clip(json.notes, 500),
+        });
+        if (res.ok) break;
+      } catch (e) {
+        tries.push({ url, error: String(e) });
+      }
+    }
+  }
+  return { eventsInPanel: events.length, events: summary, picked: pick ?? null, summaryApi: tries };
+}
