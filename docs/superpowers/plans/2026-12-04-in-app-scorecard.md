@@ -251,4 +251,26 @@ The mapper must be written against real data. The build sandbox can't reach ESPN
 
 ## Observed ESPN shapes
 
-(Filled in during Task 1.)
+From `/api/debug?espn=fixture` on 2026-12-04 (NSW v WA, Sheffield Shield, day 2 stumps). Trimmed copy: `lib/__fixtures__/espn-summary-nsw-wa.json`.
+
+**Players**
+- `rosters[i].team.displayName` is the team. `rosters[i].roster[j].athlete` has `displayName` ("Cameron Bancroft") and `battingName` ("CT Bancroft").
+- `roster[j].linescores[k].period` is the **match** innings number (1 = NSW 1st innings, 2 = WA 1st innings). `linescores[k].linescores[0]` is that player's entry for that innings.
+- **Batting entry:**
+  - `statistics.categories[0].stats` has `batted` ("1"/"0"), `battingPosition`, `runs`, `ballsFaced`, `fours`, `sixes`, `strikeRate`, `notouts`.
+  - `batting.outDetails.shortText` is the full dismissal text: `"c &dagger;Curtis b Elliott"`, `" b Hardie"`, `"lbw b Elliott"`, `"st &dagger;Hicks b Lyon"`, `"not out"` (`&dagger;` = keeper).
+  - A did-not-bat player has `batted` "0" and no `batting`.
+- **Bowling entry:** it has a `bowling` key. Its stats have `bowled` "1", `overs` ("12.3"), `maidens`, `conceded`, `wickets`, `economyRate`, and order in `bowling.order`.
+- A fielding-only entry has `bowled` "0" and no `batting` or `bowling` key.
+
+**Innings totals** (`header.competitors[c].linescores[k]`)
+- The row with `isBatting: true` is the batting team's innings for that `period`.
+- It has `runs`, `wickets`, `overs`, and `description` ("all out").
+- Its `statistics...stats` hold the extras breakdown: `extras`, `byes`, `legbyes`, `wides`, `noballs`, `penalties`.
+- `fow[]` holds `wicketNumber`, `runs`, `wicketOver` and `athlete.shortName`.
+
+**Notes**
+- `notes[]` with type `"toss"` has text like `"New South Wales , elected to bat first"`.
+- Type `"closeofplay"` entries, in day order, have text like `"day 2 - Western Australia 1st innings 228/4 (...)"`.
+
+**Match cards:** `matchcards` only covers the **current** innings (batting + bowling), so we use `rosters` instead.
