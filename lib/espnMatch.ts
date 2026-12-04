@@ -76,19 +76,21 @@ export function startsWithinADay(espnDate: string, match: Match): boolean {
   return Math.abs(Date.parse(espnDate) - Date.parse(match.startTime)) <= DAY_MS;
 }
 
+// Why an ESPN event isn't our match: the first rule it fails, or undefined if it passes.
+export function reject(match: Match, ev: EspnEvent): "format" | "teams" | "date" | "match number" | undefined {
+  if (!formatMatches(match.format, ev)) return "format";
+  const [ours1, ours2] = match.teams.map((t) => t.name);
+  const [a, b] = ev.teams;
+  const teamsMatch = (sameTeamName(ours1, a) && sameTeamName(ours2, b)) || (sameTeamName(ours1, b) && sameTeamName(ours2, a));
+  if (!teamsMatch) return "teams";
+  if (!startsWithinADay(ev.date, match)) return "date";
+  if (match.label && !ev.description.toLowerCase().includes(match.label.toLowerCase())) return "match number";
+  return undefined;
+}
+
 // The one ESPN event that is our match, or undefined if none or more than one fits.
 export function findEspnEvent(match: Match, events: EspnEvent[]): EspnEvent | undefined {
-  const [ours1, ours2] = match.teams.map((t) => t.name);
-  const label = match.label?.toLowerCase();
-  const fits = events.filter((ev) => {
-    if (!formatMatches(match.format, ev)) return false;
-    const [a, b] = ev.teams;
-    const teamsMatch = (sameTeamName(ours1, a) && sameTeamName(ours2, b)) || (sameTeamName(ours1, b) && sameTeamName(ours2, a));
-    if (!teamsMatch) return false;
-    if (!startsWithinADay(ev.date, match)) return false;
-    if (label && !ev.description.toLowerCase().includes(label)) return false;
-    return true;
-  });
+  const fits = events.filter((ev) => reject(match, ev) === undefined);
   return fits.length === 1 ? fits[0] : undefined;
 }
 

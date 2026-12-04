@@ -4,7 +4,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Match } from "./types";
-import { findEspnEvent, parseScorepanel, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
+import { findEspnEvent, parseScorepanel, reject, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
 import { mapSummary, type EspnScorecard } from "./espnScorecard";
 
 // ESPN_API_BASE is only for testing against a fake server.
@@ -88,4 +88,38 @@ export async function getEspnScorecard(match: Match): Promise<EspnScorecard | un
   } catch {
     return undefined;
   }
+}
+
+// For /api/debug?espn=match: for each of our matches, which ESPN event was chosen and
+// why other plausible ones (sharing at least one team) were rejected.
+export async function espnMatchDebug(matches: Match[]) {
+  const panel = await cachedPanel().catch((e) => {
+    throw new Error(`ESPN scorepanel unavailable: ${e}`);
+  });
+  return Promise.all(
+    matches.map(async (m) => {
+      const ours = m.teams.map((t) => t.name);
+      const plausible = panel.filter((ev) => ev.teams.some((t) => ours.some((o) => sameTeamName(o, t) || t.toLowerCase().includes(o.toLowerCase()))));
+      return {
+        id: m.id,
+        teams: ours,
+        format: m.format,
+        label: m.label ?? null,
+        startTime: m.startTime,
+        state: m.state,
+        lookedUp: shouldLookUp(m),
+        saved: (await rememberedEvent(m.id)) ?? null,
+        chosen: findEspnEvent(m, panel)?.id ?? null,
+        candidates: plausible.map((ev) => ({
+          id: ev.id,
+          teams: ev.teams,
+          description: ev.description,
+          classCard: ev.classCard,
+          internationalClassId: ev.internationalClassId,
+          date: ev.date,
+          rejectedBecause: reject(m, ev) ?? null,
+        })),
+      };
+    }),
+  );
 }

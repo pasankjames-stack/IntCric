@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Match } from "./types";
-import { findEspnEvent, formatMatches, parseScorepanel, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
+import { findEspnEvent, formatMatches, parseScorepanel, reject, sameTeamName, shouldLookUp, startsWithinADay, type EspnEvent } from "./espnMatch";
 
 const ev = (o: Partial<EspnEvent>): EspnEvent => ({
   id: "1",
@@ -141,5 +141,15 @@ describe("startsWithinADay", () => {
     expect(startsWithinADay("2026-12-05T11:00Z", match({}))).toBe(true);
     expect(startsWithinADay("2026-12-06T11:30Z", match({}))).toBe(false);
     expect(startsWithinADay("not a date", match({}))).toBe(false);
+  });
+});
+
+describe("reject", () => {
+  test("names the first rule an event fails, or undefined when it passes", () => {
+    expect(reject(match({}), ev({ classCard: "T20I", internationalClassId: "3" }))).toBe("format");
+    expect(reject(match({}), ev({ teams: ["South Africa A", "Bangladesh A"] }))).toBe("teams");
+    expect(reject(match({}), ev({ date: "2026-12-07T11:30Z" }))).toBe("date");
+    expect(reject(match({ label: "3rd ODI" }), ev({ description: "2nd ODI, ..." }))).toBe("match number");
+    expect(reject(match({}), ev({}))).toBeUndefined();
   });
 });

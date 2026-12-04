@@ -2,7 +2,8 @@
 // Lists every match the data provider sent and whether the app kept or dropped it.
 // Uses the cached data, so it costs at most a couple of API requests. Never shows the API key.
 import { NextResponse } from "next/server";
-import { getDebugInfo } from "@/lib/cricket";
+import { getDebugInfo, getLiveMatches, getRecentResults } from "@/lib/cricket";
+import { espnMatchDebug } from "@/lib/espn";
 import { getNewsDebug } from "@/lib/news";
 import { probeCricinfoLinks, probeCricinfoSources, probeEspnFixture, probeEspnScorecards } from "@/lib/cricinfoProbe";
 
@@ -16,6 +17,16 @@ export async function GET(request: Request) {
   }
   // /api/debug?cricinfo=1 checks which sources give ESPNcricinfo match numbers.
   // /api/debug?espn=1 checks whether ESPN's match data includes full scorecards.
+  // /api/debug?espn=match: which ESPN event each live/recent match is matched to, and why not others.
+  if (params.get("espn") === "match") {
+    try {
+      const [live, results] = await Promise.all([getLiveMatches(), getRecentResults(3)]);
+      const matches = [...live.data, ...results.data];
+      return NextResponse.json({ matches: await espnMatchDebug(matches) }, { headers: { "Cache-Control": "no-store" } });
+    } catch (e) {
+      return NextResponse.json({ error: String(e) }, { headers: { "Cache-Control": "no-store" } });
+    }
+  }
   // /api/debug?espn=fixture: a cut-down real ESPN match summary (test fixture).
   if (params.get("espn") === "fixture") {
     return NextResponse.json(await probeEspnFixture(), { headers: { "Cache-Control": "no-store" } });
