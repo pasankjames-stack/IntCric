@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMatches, getScorecard } from "@/lib/cricket";
 import { cricinfoLinkFor } from "@/lib/cricinfo";
+import { getEspnScorecard } from "@/lib/espn";
 import { formatDateTime } from "@/lib/time";
 import FormatBadge from "@/components/FormatBadge";
 import LiveDot from "@/components/LiveDot";
@@ -12,6 +13,8 @@ import EmptyState from "@/components/EmptyState";
 import { breakLabel } from "@/lib/matchText";
 import DemoBadge from "@/components/DemoBadge";
 import FullScorecardLink from "@/components/FullScorecardLink";
+import MatchNotes from "@/components/MatchNotes";
+import EspnSourceNote from "@/components/EspnSourceNote";
 
 // Served as a ready-made page and rebuilt in the background at most every 60s
 // (only when someone visits). Live scores data is cached separately in lib/, so this
@@ -33,12 +36,25 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
   const live = summary ? summary.state === "live" : sc ? !sc.ended : false;
   const format = summary?.format ?? sc?.format;
-  // Prefer the scorecard's teams: they include every innings, not just the latest.
-  const teams = sc?.teams.some((t) => t.score) ? sc.teams : (summary?.teams ?? sc?.teams ?? []);
   const status = summary?.status || sc?.status;
   const title = summary?.series || sc?.name || "Match";
-  // The exact ESPNcricinfo page for this match, from ESPNcricinfo's live-scores feed.
-  const cricinfoLink = await cricinfoLinkFor(id, teams.map((t) => t.name));
+
+  // Free plan has no batting/bowling: use ESPN's full scorecard when it's exactly this
+  // match (lib/espn.ts). Its header scores and toss are used too, so they always agree
+  // with the cards. Otherwise the page shows CricketData's innings totals as before.
+  const hasDetail = sc?.innings.some((i) => i.batting.length > 0) ?? false;
+  const espn = !hasDetail && summary ? await getEspnScorecard(summary) : undefined;
+
+  // Prefer the scorecard's teams: they include every innings, not just the latest.
+  const teams = espn?.teams.some((t) => t.score)
+    ? espn.teams
+    : sc?.teams.some((t) => t.score)
+      ? sc.teams
+      : (summary?.teams ?? sc?.teams ?? []);
+  const toss = espn?.toss ?? sc?.toss;
+  const innings = espn?.innings ?? sc?.innings ?? [];
+  // The exact ESPNcricinfo page for this match, only needed when ESPN's scorecard isn't shown.
+  const cricinfoLink = espn ? undefined : await cricinfoLinkFor(id, teams.map((t) => t.name));
 
   return (
     <>
@@ -65,15 +81,15 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <dl className="mt-3 space-y-0.5 text-xs text-neutral-500">
           {sc?.venue && <dd>{sc.venue}</dd>}
           {(summary?.startTime || sc?.startTime) && <dd>{formatDateTime((summary?.startTime || sc?.startTime)!)} NZT</dd>}
-          {sc?.toss && <dd>Toss: {sc.toss}</dd>}
+          {toss && <dd>Toss: {toss}</dd>}
         </dl>
       </section>
 
-      {card.error && <ErrorNote message={card.error} />}
+      {card.error && !espn && <ErrorNote message={card.error} />}
 
-      {sc && sc.innings.length > 0 ? (
+      {innings.length > 0 ? (
         <div className="space-y-3">
-          {[...sc.innings].reverse().map((inn, i) => (
+          {[...innings].reverse().map((inn, i) => (
             <InningsCard key={inn.title + i} innings={inn} open={i === 0} />
           ))}
         </div>
@@ -81,9 +97,16 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         !card.error && <EmptyState text="Scorecard will appear once the match starts." />
       )}
 
-      {/* Free plan: innings totals only, so offer the full scorecard elsewhere. */}
-      {sc && sc.innings.length > 0 && !sc.innings.some((i) => i.batting.length > 0) && (
-        <FullScorecardLink href={cricinfoLink} finished={!live} />
+      {espn ? (
+        <>
+          <MatchNotes closeOfPlay={espn.closeOfPlay} />
+          <EspnSourceNote link={espn.link} />
+        </>
+      ) : (
+        /* Free plan: innings totals only, so offer the full scorecard elsewhere. */
+        sc &&
+        sc.innings.length > 0 &&
+        !hasDetail && <FullScorecardLink href={cricinfoLink} finished={!live} />
       )}
 
       {live && <p className="mt-4 text-center text-xs text-neutral-500">Scores refresh every 2 minutes.</p>}
