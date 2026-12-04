@@ -218,3 +218,84 @@ export async function probeEspnFixture() {
     rosters,
   };
 }
+
+// /api/debug?espn=check: two questions about ESPN's data, answered from the live app.
+// 1. Why bowling rows might be missing: our mapped innings (row counts) for the picked
+//    live match, plus one bowling-side player's entry exactly as ESPN sends it (raw).
+// 2. Whether ESPN can list older matches by date (for scorecards on Results).
+export async function probeEspnCheck() {
+  const { mapSummary } = await import("./espnScorecard");
+  const probe = await probeEspnScorecards();
+  const pick = probe.picked;
+  let mapped: unknown = null;
+  let rawBowlerEntry: unknown = null;
+  if (pick) {
+    const url = `https://site.web.api.espn.com/apis/site/v2/sports/cricket/${pick.leagueId}/summary?event=${pick.id}`;
+    const json = (await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) => r.json())) as AnyObj;
+    const sc = mapSummary(json);
+    mapped = sc?.innings.map((i) => ({ title: i.title, total: i.total, battingRows: i.batting.length, bowlingRows: i.bowling.length })) ?? "mapSummary returned undefined";
+    // First player with a "bowling" key in any innings, raw.
+    for (const r of (json.rosters as AnyObj[]) ?? []) {
+      for (const p of (r.roster as AnyObj[]) ?? []) {
+        for (const l of (p.linescores as AnyObj[]) ?? []) {
+          const inner = (l.linescores as AnyObj[]) ?? [];
+          if (inner.some((e) => "bowling" in e || JSON.stringify(e).includes('"conceded"'))) {
+            rawBowlerEntry = { team: (r.team as AnyObj)?.displayName, player: (p.athlete as AnyObj)?.displayName, period: l.period, entries: JSON.stringify(inner).slice(0, 3000) };
+            break;
+          }
+        }
+        if (rawBowlerEntry) break;
+      }
+      if (rawBowlerEntry) break;
+    }
+  }
+
+  // Older matches by date: try a few ESPN URL shapes for a date 5 days ago.
+  const d = new Date(Date.now() - 5 * 864e5);
+  const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+  const base = "https://site.web.api.espn.com/apis/site/v2/sports/cricket";
+  const urls = [
+    `${base}/scorepanel?dates=${ymd}`,
+    `${base}/scorepanel?date=${ymd}`,
+    `${base}/scoreboard?dates=${ymd}`,
+    `${base}/8043/scoreboard?dates=${ymd}`,
+    `${base}/8043/scoreboard`,
+  ];
+  const byDate = await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        const json = (await res.json().catch(() => ({}))) as AnyObj;
+        const events = [
+          ...(((json.scores as AnyObj[]) ?? []).flatMap((g) => (g.events as AnyObj[]) ?? [])),
+          ...(((json.events as AnyObj[]) ?? [])),
+        ];
+        return { url, status: res.status, events: events.length, sample: events.slice(0, 8).map((e) => `${e.id} · ${e.name} · ${e.date}`) };
+      } catch (e) {
+        return { url, error: String(e) };
+      }
+    }),
+  );
+  // Bowling/batting row counts for every current Test / ODI / first-class match (max 8).
+  const relevant = probe.events
+    .filter((e) => /first-class|odi|test/i.test(String((e.class as AnyObj | undefined)?.generalClassCard ?? "")) && (e.state === "in" || e.state === "post"))
+    .slice(0, 8);
+  const allMatches = await Promise.all(
+    relevant.map(async (e) => {
+      try {
+        const json = await fetch(`https://site.web.api.espn.com/apis/site/v2/sports/cricket/${e.leagueId}/summary?event=${e.id}`, {
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        }).then((r) => r.json());
+        const sc = mapSummary(json);
+        return {
+          event: `${e.id} · ${e.name} · ${(e.class as AnyObj | undefined)?.generalClassCard}`,
+          innings: sc?.innings.map((i) => `${i.title}: ${i.batting.length} batting, ${i.bowling.length} bowling`) ?? "no scorecard",
+        };
+      } catch (err) {
+        return { event: `${e.id} · ${e.name}`, error: String(err) };
+      }
+    }),
+  );
+  return { picked: pick ? `${pick.id} ${pick.name}` : null, mapped, allMatches, rawBowlerEntry, byDate };
+}

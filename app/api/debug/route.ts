@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { getDebugInfo, getLiveMatches, getRecentResults } from "@/lib/cricket";
 import { espnMatchDebug } from "@/lib/espn";
 import { getNewsDebug } from "@/lib/news";
-import { probeCricinfoLinks, probeCricinfoSources, probeEspnFixture, probeEspnScorecards } from "@/lib/cricinfoProbe";
+import { probeCricinfoLinks, probeCricinfoSources, probeEspnCheck, probeEspnFixture, probeEspnScorecards } from "@/lib/cricinfoProbe";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,10 @@ export async function GET(request: Request) {
     } catch (e) {
       return NextResponse.json({ error: String(e) }, { headers: { "Cache-Control": "no-store" } });
     }
+  }
+  // /api/debug?espn=check: bowling rows on live data, and ESPN matches by date.
+  if (params.get("espn") === "check") {
+    return NextResponse.json(await probeEspnCheck(), { headers: { "Cache-Control": "no-store" } });
   }
   // /api/debug?espn=fixture: a cut-down real ESPN match summary (test fixture).
   if (params.get("espn") === "fixture") {
