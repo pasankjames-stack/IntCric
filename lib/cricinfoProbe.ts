@@ -155,3 +155,66 @@ export async function probeEspnScorecards() {
   }
   return { eventsInPanel: events.length, events: summary, picked: pick ?? null, summaryApi: tries };
 }
+
+// /api/debug?espn=fixture: a cut-down copy of one real ESPN match summary, used as the
+// test fixture for the in-app scorecard (lib/espn.ts). Keeps every player's per-innings
+// batting and bowling data; drops photos, links and media to keep it small.
+// Shrinks ESPN JSON for pasting: drops links/refs/ids, and turns stat lists
+// [{name, value, displayValue}] into { name: displayValue }.
+function compact(x: unknown): unknown {
+  if (Array.isArray(x)) {
+    if (x.length && x.every((s) => s && typeof s === "object" && "name" in s && "displayValue" in s)) {
+      return Object.fromEntries((x as AnyObj[]).map((s) => [s.name, s.displayValue]));
+    }
+    return x.map(compact);
+  }
+  if (x && typeof x === "object") {
+    return Object.fromEntries(
+      Object.entries(x as AnyObj)
+        .filter(([k]) => !["$ref", "href", "links", "headshot", "media", "uid", "guid", "mediaId"].includes(k))
+        .map(([k, v]) => [k, compact(v)]),
+    );
+  }
+  return x;
+}
+
+export async function probeEspnFixture() {
+  const probe = await probeEspnScorecards();
+  const pick = probe.picked;
+  if (!pick) return { error: "No live or finished match in ESPN's list right now" };
+  const url = `https://site.web.api.espn.com/apis/site/v2/sports/cricket/${pick.leagueId}/summary?event=${pick.id}`;
+  const json = (await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) => r.json())) as AnyObj;
+  const header = json.header as AnyObj | undefined;
+  const competition = ((header?.competitions as AnyObj[]) ?? [])[0] ?? {};
+  const rosters = ((json.rosters as AnyObj[]) ?? []).map((r) => ({
+    homeAway: r.homeAway,
+    team: { displayName: (r.team as AnyObj)?.displayName, abbreviation: (r.team as AnyObj)?.abbreviation },
+    roster: ((r.roster as AnyObj[]) ?? []).map((p) => {
+      const a = (p.athlete as AnyObj) ?? {};
+      return {
+        captain: p.captain,
+        athlete: { id: a.id, displayName: a.displayName, battingName: a.battingName, fieldingName: a.fieldingName, shortName: a.shortName },
+        linescores: compact(p.linescores),
+      };
+    }),
+  }));
+  return {
+    event: pick,
+    url,
+    header: {
+      id: header?.id,
+      description: header?.description,
+      competitors: ((competition.competitors as AnyObj[]) ?? []).map((c) => ({
+        homeAway: c.homeAway,
+        order: c.order,
+        team: { displayName: (c.team as AnyObj)?.displayName },
+        score: c.score,
+        linescores: compact(c.linescores),
+      })),
+      status: competition.status,
+    },
+    notes: json.notes,
+    matchcards: compact(json.matchcards),
+    rosters,
+  };
+}

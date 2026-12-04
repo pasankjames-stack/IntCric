@@ -1,0 +1,136 @@
+import { describe, expect, test } from "vitest";
+import type { Match } from "./types";
+import { findEspnEvent, formatMatches, parseScorepanel, sameTeamName, shouldLookUp, type EspnEvent } from "./espnMatch";
+
+const ev = (o: Partial<EspnEvent>): EspnEvent => ({
+  id: "1",
+  leagueId: "100",
+  description: "1st Match, Some Series at Somewhere, Dec 4 2026",
+  date: "2026-12-04T10:00Z",
+  classCard: "ODI",
+  internationalClassId: "2",
+  teams: ["South Africa", "Bangladesh"],
+  state: "in",
+  ...o,
+});
+
+const match = (o: Partial<Match>): Match => ({
+  id: "m1",
+  format: "ODI",
+  state: "live",
+  series: "Bangladesh tour of South Africa, 2026",
+  startTime: "2026-12-04T11:30:00Z",
+  status: "",
+  teams: [{ name: "South Africa" }, { name: "Bangladesh" }],
+  ...o,
+});
+
+describe("sameTeamName", () => {
+  test("is exact after normalising", () => {
+    expect(sameTeamName("New Zealand", "new zealand")).toBe(true);
+    expect(sameTeamName("New Zealand [NZ]", "New Zealand")).toBe(true);
+    expect(sameTeamName("India", "India A")).toBe(false);
+    expect(sameTeamName("India", "India Women")).toBe(false);
+    expect(sameTeamName("India", "India Under-19s")).toBe(false);
+    expect(sameTeamName("Australia", "Western Australia")).toBe(false);
+    expect(sameTeamName("West Indies", "Windies")).toBe(true);
+  });
+});
+
+describe("formatMatches", () => {
+  test("maps our format to ESPN's match class", () => {
+    expect(formatMatches("First-class", { classCard: "First-class", internationalClassId: "0" })).toBe(true);
+    expect(formatMatches("ODI", { classCard: "ODI", internationalClassId: "2" })).toBe(true);
+    expect(formatMatches("ODI", { classCard: "List A", internationalClassId: "0" })).toBe(false);
+    expect(formatMatches("ODI", { classCard: "T20I", internationalClassId: "3" })).toBe(false);
+    expect(formatMatches("Test", { classCard: "Test", internationalClassId: "1" })).toBe(true);
+    expect(formatMatches("Test", { classCard: "First-class", internationalClassId: "0" })).toBe(false);
+    expect(formatMatches("First-class", { classCard: "Other T20", internationalClassId: "0" })).toBe(false);
+  });
+});
+
+describe("findEspnEvent", () => {
+  test("picks 2nd ODI over 1st ODI by label", () => {
+    const first = ev({ id: "1st", description: "1st ODI, Bangladesh tour of South Africa at Paarl, Dec 1 2026", date: "2026-12-04T09:00Z", state: "post" });
+    const second = ev({ id: "2nd", description: "2nd ODI (D/N), Bangladesh tour of South Africa at Gqeberha, Dec 4 2026", date: "2026-12-04T11:30Z" });
+    expect(findEspnEvent(match({ label: "2nd ODI" }), [first, second])?.id).toBe("2nd");
+  });
+
+  test("rejects partial team names", () => {
+    const shield = ev({ teams: ["Western Australia", "South Australia"], classCard: "First-class", internationalClassId: "0" });
+    const m = match({ format: "Test", teams: [{ name: "Australia" }, { name: "South Africa" }] });
+    expect(findEspnEvent(m, [shield])).toBeUndefined();
+  });
+
+  test("accepts the teams in either order", () => {
+    expect(findEspnEvent(match({}), [ev({ teams: ["Bangladesh", "South Africa"] })])?.id).toBe("1");
+  });
+
+  test("rejects events more than 24h from startTime", () => {
+    expect(findEspnEvent(match({}), [ev({ date: "2026-12-06T11:30Z" })])).toBeUndefined();
+  });
+
+  test("rejects the wrong format", () => {
+    expect(findEspnEvent(match({}), [ev({ classCard: "T20I", internationalClassId: "3" })])).toBeUndefined();
+  });
+
+  test("returns undefined when two events tie", () => {
+    expect(findEspnEvent(match({}), [ev({ id: "a" }), ev({ id: "b" })])).toBeUndefined();
+  });
+});
+
+describe("parseScorepanel", () => {
+  test("reads the debug sample", () => {
+    // One event, copied from the 2026-12-04 /api/debug?espn=1 output (trimmed).
+    const sample = {
+      scores: [
+        {
+          leagues: [],
+          events: [
+            {
+              id: "1525665",
+              leagueId: "24484",
+              name: "South Africa v Bangladesh",
+              description: "2nd ODI (D/N), Bangladesh tour of South Africa at Gqeberha, Dec 4 2026",
+              date: "2026-12-04T11:30Z",
+              status: { type: { state: "pre" } },
+              links: [{ href: "https://www.espn.in/cricket/series/24484/game/1525665/south-africa-vs-bangladesh-2nd-odi-24484" }],
+              competitions: [
+                {
+                  class: { internationalClassId: "2", generalClassId: "5", generalClassCard: "ODI", name: "One-Day Internationals", eventType: "ODI" },
+                  competitors: [{ team: { displayName: "South Africa" } }, { team: { displayName: "Bangladesh" } }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(parseScorepanel(sample)).toEqual([
+      {
+        id: "1525665",
+        leagueId: "24484",
+        description: "2nd ODI (D/N), Bangladesh tour of South Africa at Gqeberha, Dec 4 2026",
+        date: "2026-12-04T11:30Z",
+        classCard: "ODI",
+        internationalClassId: "2",
+        teams: ["South Africa", "Bangladesh"],
+        state: "pre",
+        link: "https://www.espn.in/cricket/series/24484/game/1525665/south-africa-vs-bangladesh-2nd-odi-24484",
+      },
+    ]);
+  });
+
+  test("ignores malformed input", () => {
+    expect(parseScorepanel(null)).toEqual([]);
+    expect(parseScorepanel({ scores: [{ events: [{ id: "x" }] }] })).toEqual([]);
+  });
+});
+
+describe("shouldLookUp", () => {
+  test("is false for upcoming matches", () => {
+    expect(shouldLookUp(match({ state: "upcoming" }))).toBe(false);
+    expect(shouldLookUp(match({ state: "live" }))).toBe(true);
+    expect(shouldLookUp(match({ state: "result" }))).toBe(true);
+  });
+});
