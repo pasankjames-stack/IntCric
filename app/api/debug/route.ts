@@ -2,7 +2,8 @@
 // Lists every match the data provider sent and whether the app kept or dropped it.
 // Uses the cached data, so it costs at most a couple of API requests. Never shows the API key.
 import { NextResponse } from "next/server";
-import { getDebugInfo, getLiveMatches, getRecentResults } from "@/lib/cricket";
+import { getDebugInfo, getLiveMatches, getMatches, getRecentResults } from "@/lib/cricket";
+import type { LiveOutcome } from "@/lib/liveOverlay";
 import { espnMatchDebug } from "@/lib/espn";
 import { getNewsDebug } from "@/lib/news";
 import { probeCricinfoLinks, probeCricinfoSources, probeEspnCheck, probeEspnFixture, probeEspnScorecards } from "@/lib/cricinfoProbe";
@@ -14,6 +15,26 @@ export async function GET(request: Request) {
   // /api/debug?news=1 shows the news feeds instead (no CricketData requests).
   if (params.get("news")) {
     return NextResponse.json(await getNewsDebug(), { headers: { "Cache-Control": "no-store" } });
+  }
+  // /api/debug?live=1: where each live card's score comes from (ESPN, or CricketData and
+  // why ESPN couldn't be used), and whether it's shown as out of date. Uses cached data.
+  if (params.get("live")) {
+    const outcomes: LiveOutcome[] = [];
+    const res = await getMatches({ liveOutcomes: outcomes });
+    const rows = outcomes.map((o) => ({
+      id: o.match.id,
+      teams: o.match.teams.map((t) => t.name),
+      state: o.match.state,
+      scores: o.match.teams.map((t) => t.score ?? null),
+      allInnings: o.match.allInnings ?? false,
+      venue: o.match.venue ?? null,
+      status: o.match.status,
+      staleSince: o.match.staleSince ?? null,
+      source: o.source,
+      espnEventId: o.espnEventId,
+      why: o.why ?? null,
+    }));
+    return NextResponse.json({ demo: res.demo, error: res.error, rows }, { headers: { "Cache-Control": "no-store" } });
   }
   // /api/debug?cricinfo=1 checks which sources give ESPNcricinfo match numbers.
   // /api/debug?espn=1 checks whether ESPN's match data includes full scorecards.

@@ -22,7 +22,9 @@ export default function MatchCard({ match, favourites = [], timeOnly = false, co
     match.state === "upcoming"
       ? when
       : [groundName(match.venue), day ? `Day ${day}` : undefined].filter(Boolean).join(" · ") || match.series;
-  const bottomLine = match.state === "upcoming" ? undefined : situationLine(match);
+  // A live score that couldn't be refreshed says how old it is instead of LIVE.
+  const asOf = match.staleSince ? formatTime(match.staleSince) : undefined;
+  const bottomLine = asOf ? `Score as of ${asOf} NZT · tap for latest` : match.state === "upcoming" ? undefined : situationLine(match);
   return (
     <Link
       href={`/match/${match.id}`}
@@ -40,7 +42,12 @@ export default function MatchCard({ match, favourites = [], timeOnly = false, co
             <span className="truncate text-xs text-neutral-600">{match.series}</span>
           )}
         </div>
-        {match.state === "live" && <LiveDot label={breakLabel(match.status)} />}
+        {match.state === "live" &&
+          (asOf ? (
+            <span className="shrink-0 whitespace-nowrap text-xs font-bold uppercase text-neutral-500">As of {asOf}</span>
+          ) : (
+            <LiveDot label={breakLabel(match.status)} />
+          ))}
       </div>
 
       <div className={compact ? "space-y-0.5" : "space-y-1.5"}>
