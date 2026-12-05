@@ -121,6 +121,41 @@ describe("parseScorepanel", () => {
     ]);
   });
 
+  test("reads venue, status and scores", () => {
+    const sample = {
+      scores: [
+        {
+          events: [
+            {
+              id: "9",
+              leagueId: "77",
+              description: "Match 30, Sheffield Shield at Sydney, Dec 4 2026",
+              date: "2026-12-04T00:00Z",
+              status: { type: { state: "in", description: "Stumps" }, summary: "West Aust trail by 177 runs", session: "Day 2" },
+              competitions: [
+                {
+                  class: { internationalClassId: "0", generalClassCard: "First-class" },
+                  venue: { fullName: "Sydney Cricket Ground" },
+                  competitors: [
+                    { team: { displayName: "New South Wales" }, score: "405" },
+                    { team: { displayName: "Western Australia" }, score: "228/4 (69.3 ov)" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(parseScorepanel(sample)[0]).toMatchObject({
+      venue: "Sydney Cricket Ground",
+      statusText: "Stumps",
+      summary: "West Aust trail by 177 runs",
+      session: "Day 2",
+      scores: ["405", "228/4 (69.3 ov)"],
+    });
+  });
+
   test("ignores malformed input", () => {
     expect(parseScorepanel(null)).toEqual([]);
     expect(parseScorepanel({ scores: [{ events: [{ id: "x" }] }] })).toEqual([]);

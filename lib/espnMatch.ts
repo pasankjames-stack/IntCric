@@ -15,6 +15,11 @@ export type EspnEvent = {
   teams: [string, string];
   state: "pre" | "in" | "post";
   link?: string; // ESPN's own page for the match
+  venue?: string; // "Sydney Cricket Ground"
+  statusText?: string; // "Stumps", "Live", "Result"
+  summary?: string; // "West Aust trail by 177 runs"
+  session?: string; // "Day 2"
+  scores?: [string, string]; // each team's score, same order as teams ("405", "228/4 (69.3 ov)")
 };
 
 type Obj = Record<string, unknown>;
@@ -30,7 +35,9 @@ export function parseScorepanel(json: unknown): EspnEvent[] {
       const comp = obj(arr(e.competitions)[0]);
       const cls = obj(comp.class);
       const teams = arr(comp.competitors).map((c) => str(obj(obj(c).team).displayName));
-      const state = str(obj(obj(e.status).type).state);
+      const scores = arr(comp.competitors).map((c) => str(obj(c).score));
+      const status = obj(e.status);
+      const state = str(obj(status.type).state);
       const id = str(e.id);
       const leagueId = str(e.leagueId);
       if (!id || !leagueId || !str(e.date) || teams.length !== 2 || teams.some((t) => !t)) return [];
@@ -47,6 +54,14 @@ export function parseScorepanel(json: unknown): EspnEvent[] {
         state,
       };
       if (link) event.link = link;
+      const extras = {
+        venue: str(obj(comp.venue).fullName),
+        statusText: str(obj(status.type).description),
+        summary: str(status.summary),
+        session: str(status.session),
+      };
+      for (const [k, v] of Object.entries(extras)) if (v) (event as Record<string, unknown>)[k] = v;
+      if (scores.length === 2 && scores.some(Boolean)) event.scores = [scores[0], scores[1]];
       return [event];
     }),
   );
