@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import fixture from "./__fixtures__/espn-summary-nsw-wa.json";
-import { mapSummary } from "./espnScorecard";
+import { mapSummary, mapSummaryHeader } from "./espnScorecard";
 
 describe("mapSummary", () => {
   test("builds both first innings in match order", () => {
@@ -124,5 +124,48 @@ describe("mapSummary finds bowling figures in live-data variants", () => {
 
   test("ignores fielders who didn't bowl", () => {
     expect(mapSummary(fixture)!.innings[1].bowling.map((b) => b.name)).not.toContain("Oliver Davies");
+  });
+});
+
+describe("mapSummaryHeader", () => {
+  const teams = [
+    { name: "New South Wales", score: "405 (96.4)" },
+    { name: "Western Australia", score: "228/4 (69.3)" },
+  ];
+
+  test("reads the NSW v WA header", () => {
+    expect(mapSummaryHeader(fixture)).toEqual({ state: "in", statusText: "Stumps", summary: "West Aust trail by 177 runs", session: "Day 2", teams });
+  });
+
+  test("works without rosters", () => {
+    const { rosters: _r, ...noRosters } = fixture as Record<string, unknown>;
+    expect(mapSummaryHeader(noRosters)?.teams).toEqual(teams);
+  });
+
+  test("reads the live API's header.competitions[0] shape", () => {
+    const h = (fixture as { header: Record<string, unknown> }).header;
+    const live = { header: { id: h.id, competitions: [{ status: h.status, competitors: h.competitors }] } };
+    expect(mapSummaryHeader(live)?.teams).toEqual(teams);
+    expect(mapSummaryHeader(live)?.state).toBe("in");
+  });
+
+  test("header teams keep ESPN display names", () => {
+    const json = structuredClone(fixture) as { header: { competitors: { team: { displayName: string } }[] } };
+    json.header.competitors[1].team.displayName = "West Aust";
+    expect(mapSummaryHeader(json)?.teams[1].name).toBe("West Aust");
+  });
+
+  test("a side that hasn't batted has no score", () => {
+    const json = structuredClone(fixture) as { header: { competitors: { linescores: unknown[] }[] } };
+    json.header.competitors[1].linescores = [];
+    expect(mapSummaryHeader(json)?.teams[1]).toEqual({ name: "Western Australia" });
+  });
+
+  test("rejects junk", () => {
+    expect(mapSummaryHeader(null)).toBeUndefined();
+    expect(mapSummaryHeader({ header: {} })).toBeUndefined();
+    const one = structuredClone(fixture) as { header: { competitors: unknown[] } };
+    one.header.competitors = one.header.competitors.slice(0, 1);
+    expect(mapSummaryHeader(one)).toBeUndefined();
   });
 });
