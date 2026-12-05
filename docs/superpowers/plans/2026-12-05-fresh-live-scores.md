@@ -189,3 +189,27 @@ Live card scores now come from ESPN, so `currentMatches` only feeds unmatched ma
 
 - Header and match page use separate summary caches (`espn-header-live` 60 s vs `espn-scorecard-live` 120 s): two ESPN calls per live match while someone views both; free, and avoids changing the match page's cache shape. If ESPN's scorepanel competitors turn out to carry every innings in `linescores`, the summary call could be dropped later; not needed now.
 - `shouldLookUp` (match page) is unchanged: once `freshenLive` promotes a started match to `live` inside `getMatches`, the match page sees `live` too and its ESPN scorecard lookup runs.
+
+---
+
+## Amendments after plan review (approved by owner 2026-12-05) — these override the tasks above
+
+A1. **Busy weeks (review #1).** Event search for a live candidate: remembered event → current scorepanel → scorepanel for the match's dates (`espnDatesFor`, the existing 6 h date cache). An event found only in a date panel (or remembered but not in the current panel) is used for its id only: its state/score are old, so only the summary header may change the card. Debug rows give `why` ("not in panel", "two events fit", "header teams differ", "ESPN unreachable").
+
+A2. **Match page uses ESPN first (review #2).** `app/match/[id]/page.tsx` looks up the ESPN scorecard from the (cached) match list first and only calls `getScorecard` (which can cost a CricketData `match_info`) when ESPN has nothing. Promoting a started match to live therefore never adds CricketData requests, and today's match-page spend drops.
+
+A3. **Staleness by the age of the score actually shown (review #3).** `markStale(match, scoreAt, now)`: `scoreAt` is the fetch time of the source whose scores the card shows — the ESPN header (or panel) if ESPN was applied, else currentMatches if the match is in it, else cricScore. All three caches record `fetchedAt` inside the cached function. When the header is missing, a scorepanel score replaces ours unless ours comes from currentMatches; " ov)" is normalised to ")".
+
+A4. **Header teams must match (review #4).** If a header's two teams don't each map to one of ours by `sameTeamName`, nothing from that event is applied and it is not remembered.
+
+A5. **Header paths (review #5).** `mapSummaryHeader` reads `header.competitions[0]` or, failing that, `header` itself (status and competitors), like `inningsTotals`.
+
+A6. **`freshenLive` takes injected dependencies (review #6)** (`panel`, `datePanel`, `header`, `remember`) and lives in pure `lib/liveOverlay.ts`; `lib/espnLive.ts` only wires the real ESPN functions. Tests: header throws → unchanged + stale; panel down; two events fit; started-upcoming with ESPN `pre` stays upcoming.
+
+A7. Remember an event only once ESPN's state isn't `pre` (review #7).
+A8. When ESPN says `post`, the all-innings teams are saved with `rememberedTeams` so Results keep every innings (review #8). `freshenLive` runs before the rememberedTeams block in `getMatches` (review #12).
+A9. Freshness ceiling is ~5 min worst case, ~2–4 typical (review #9).
+A10. `espnStatus` only prefixes the session when it is "Day N" (ODIs: "1st innings" is dropped) (review #10).
+A11. `getDebugInfo` adapts to the new cache shapes (review #11).
+A12. `TopLiveMatches` ranks stale cards after fresh ones (review #13).
+A13. Task 6 (CURRENT_CACHE 300 s) is **not** done: the owner didn't ask for it; A2 saves more.
