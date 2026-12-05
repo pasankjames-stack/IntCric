@@ -160,6 +160,7 @@ async function freshenOne(match: Match, freshness: Freshness, deps: LiveDeps, no
     }
   }
 
+  if (!ref) return fallback("not in ESPN's lists");
   const head = await settle(deps.header(ref.leagueId, ref.id));
   if (!head && !current) return fallback("ESPN unreachable", ref.id);
   const overlaid = overlayEspn(match, { header: head?.header, ev: current, venue: current?.venue ?? (ref as EspnEvent).venue, oursFromCurrent: inCurrent });
