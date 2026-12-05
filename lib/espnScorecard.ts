@@ -19,6 +19,7 @@ export type EspnScorecard = {
   toss?: string; // "New South Wales, elected to bat first"
   closeOfPlay?: string; // latest close-of-play note
   link?: string; // ESPN's own page for the match
+  venue?: string; // "Sydney Cricket Ground"
 };
 
 type Obj = Record<string, unknown>;
@@ -218,5 +219,7 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
   if (toss) result.toss = decode(str(toss.text)).replace(/\s+,/g, ",");
   if (closeOfPlay) result.closeOfPlay = decode(str(closeOfPlay.text));
   if (link) result.link = link;
+  const venue = str(obj(obj(summary.gameInfo).venue).fullName) || str(obj(headerMatch(summary).venue).fullName);
+  if (venue) result.venue = venue;
   return result;
 }

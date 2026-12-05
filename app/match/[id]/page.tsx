@@ -52,7 +52,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   // A finished match CricketData no longer lists still uses its remembered ESPN event.
   const lookup = summary ?? (sc ? lookupMatchFromScorecard(sc) : undefined);
   const espn = espnFirst ?? (!hasDetail && lookup && lookup !== summary ? await getEspnScorecard(lookup) : undefined);
-  const venue = sc?.venue ?? summary?.venue;
+  const venue = sc?.venue ?? espn?.venue ?? summary?.venue;
 
   // Prefer the scorecard's teams: they include every innings, not just the latest.
   const teams = espn?.teams.some((t) => t.score)

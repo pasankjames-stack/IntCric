@@ -49,6 +49,12 @@ describe("mapSummary", () => {
     expect(sc.closeOfPlay).toBe("day 2 - Western Australia 1st innings 228/4 (AM Hardie 25*, JL Curtis 0*, 69.3 ov)");
   });
 
+  test("reads the ground from the summary", () => {
+    const json = structuredClone(fixture) as Record<string, unknown>;
+    json.gameInfo = { venue: { fullName: "Sydney Cricket Ground" } };
+    expect(mapSummary(json)?.venue).toBe("Sydney Cricket Ground");
+  });
+
   test("passes the ESPN link through", () => {
     expect(mapSummary(fixture, "https://www.espn.in/x")!.link).toBe("https://www.espn.in/x");
   });

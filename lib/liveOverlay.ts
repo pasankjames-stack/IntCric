@@ -56,7 +56,12 @@ export type OverlayInput = {
 
 // Our match with ESPN's latest state, status, ground and scores. undefined when ESPN's
 // teams don't map exactly to ours: then nothing from that event may be used.
-export function overlayEspn(match: Match, { header, ev, venue, oursFromCurrent }: OverlayInput): Match | undefined {
+export function overlayEspn(match: Match, input: OverlayInput): Match | undefined {
+  return applyEspn(match, input)?.match;
+}
+
+// espnScores: the scores shown are ESPN's (or nobody has scored yet), so their age is ESPN's.
+function applyEspn(match: Match, { header, ev, venue, oursFromCurrent }: OverlayInput): { match: Match; espnScores: boolean } | undefined {
   if (!header && !ev) return undefined;
   const headerOrder = header ? teamOrder(match.teams, header.teams.map((t) => t.name)) : undefined;
   const evOrder = ev ? teamOrder(match.teams, ev.teams) : undefined;
@@ -66,7 +71,7 @@ export function overlayEspn(match: Match, { header, ev, venue, oursFromCurrent }
   const ground = venue ?? ev?.venue;
   if (ground) out.venue = ground;
   const state = header?.state ?? ev!.state;
-  if (state === "pre") return out; // not started on ESPN: keep ours
+  if (state === "pre") return { match: out, espnScores: false }; // not started on ESPN: keep ours
 
   out.state = state === "post" ? "result" : "live";
   const parts: StatusParts = {
@@ -88,13 +93,15 @@ export function overlayEspn(match: Match, { header, ev, venue, oursFromCurrent }
       return team;
     }) as Match["teams"];
     out.allInnings = true;
+    return { match: out, espnScores: true };
   } else if (!header?.teams.some((t) => t.score) && ev?.scores && evOrder && !oursFromCurrent) {
     out.teams = match.teams.map((t, i) => {
       const score = ev.scores![evOrder[i]];
       return score ? { ...t, score: panelScore(score) } : t;
     }) as Match["teams"];
+    return { match: out, espnScores: true };
   }
-  return out;
+  return { match: out, espnScores: match.teams.every((t) => !t.score) };
 }
 
 // Marks a live card whose shown score was fetched too long ago.
@@ -163,15 +170,17 @@ async function freshenOne(match: Match, freshness: Freshness, deps: LiveDeps, no
   if (!ref) return fallback("not in ESPN's lists");
   const head = await settle(deps.header(ref.leagueId, ref.id));
   if (!head && !current) return fallback("ESPN unreachable", ref.id);
-  const overlaid = overlayEspn(match, { header: head?.header, ev: current, venue: current?.venue ?? (ref as EspnEvent).venue, oursFromCurrent: inCurrent });
-  if (!overlaid) return fallback("header teams differ", ref.id);
+  const applied = applyEspn(match, { header: head?.header, ev: current, venue: current?.venue ?? (ref as EspnEvent).venue, oursFromCurrent: inCurrent });
+  if (!applied) return fallback("header teams differ", ref.id);
+  const overlaid = applied.match;
 
   const espnState = head?.header.state ?? current!.state;
   if (!saved && espnState !== "pre") {
     await settle(deps.remembered(match.id, { id: ref.id, leagueId: ref.leagueId, date: ref.date, ...(ref.link ? { link: ref.link } : {}) }));
   }
   const espnAt = head ? head.fetchedAt : (panel?.fetchedAt ?? 0);
-  const scoreAt = espnState === "pre" ? fallbackAt : Math.max(espnAt, inCurrent ? fallbackAt : 0);
+  // The age of the scores actually shown: ESPN's only when they came from ESPN.
+  const scoreAt = applied.espnScores ? Math.max(espnAt, inCurrent ? fallbackAt : 0) : fallbackAt;
   return { match: markStale(overlaid, scoreAt, now), source: "espn", espnEventId: ref.id };
 }
 

@@ -226,6 +226,20 @@ describe("freshenLiveDetailed", () => {
     expect(row?.espnEventId).toBe("1500030");
   });
 
+  test("ESPN status without scores: our old cricScore score is still marked stale", async () => {
+    const noScores = { ...header(), teams: header().teams.map((t) => ({ name: t.name })) };
+    const [row] = await freshenLiveDetailed([match()], freshness, deps({ header: async () => ({ header: noScores, fetchedAt: headerAt }) }), now);
+    expect(row?.source).toBe("espn");
+    expect(row?.match.staleSince).toBe(new Date(cricScoreAt).toISOString());
+  });
+
+  test("before the first ball (no scores anywhere) isn't stale", async () => {
+    const noScores = { ...header(), teams: header().teams.map((t) => ({ name: t.name })) };
+    const blank = match({ teams: [{ name: "New South Wales" }, { name: "Western Australia" }] });
+    const [row] = await freshenLiveDetailed([blank], freshness, deps({ header: async () => ({ header: noScores, fetchedAt: headerAt }) }), now);
+    expect(row?.match.staleSince).toBeUndefined();
+  });
+
   test("non-candidates pass through untouched", async () => {
     const done = match({ state: "result" });
     const [row] = await freshenLiveDetailed([done], freshness, deps(), now);
