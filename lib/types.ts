@@ -24,6 +24,7 @@ export type Match = {
   situation?: string; // worked out from the innings, e.g. "Sri Lanka need 23 runs to win"
   providerType?: string; // the data provider's own match type, for debugging filters
   allInnings?: boolean; // true when scores include every innings, not just the latest
+  staleSince?: string; // ISO time the shown live score was fetched, set only when it is too old to call live
 };
 
 export type BattingRow = {
