@@ -4,6 +4,7 @@ import { cricinfoLinkFor } from "@/lib/cricinfo";
 import { getEspnScorecard } from "@/lib/espn";
 import { lookupMatchFromScorecard } from "@/lib/espnMatch";
 import { formatDateTime } from "@/lib/time";
+import type { Result, Scorecard } from "@/lib/types";
 import FormatBadge from "@/components/FormatBadge";
 import LiveDot from "@/components/LiveDot";
 import TeamRow from "@/components/TeamRow";
@@ -31,8 +32,12 @@ export const revalidate = 60;
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   // The match list is cached, so this doesn't cost an extra API request.
-  const [list, card] = await Promise.all([getMatches(), getScorecard(id)]);
+  const list = await getMatches();
   const summary = list.data.find((m) => m.id === id);
+  // ESPN's full scorecard first: it's free. CricketData's scorecard (which can cost a
+  // request) is only loaded when ESPN doesn't have this match.
+  const espnFirst = summary ? await getEspnScorecard(summary) : undefined;
+  const card: Result<Scorecard | null> = espnFirst ? { data: null, demo: list.demo } : await getScorecard(id);
   const sc = card.data;
 
   const live = summary ? summary.state === "live" : sc ? !sc.ended : false;
@@ -46,7 +51,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const hasDetail = sc?.innings.some((i) => i.batting.length > 0) ?? false;
   // A finished match CricketData no longer lists still uses its remembered ESPN event.
   const lookup = summary ?? (sc ? lookupMatchFromScorecard(sc) : undefined);
-  const espn = !hasDetail && lookup ? await getEspnScorecard(lookup) : undefined;
+  const espn = espnFirst ?? (!hasDetail && lookup && lookup !== summary ? await getEspnScorecard(lookup) : undefined);
+  const venue = sc?.venue ?? espn?.venue ?? summary?.venue;
 
   // Prefer the scorecard's teams: they include every innings, not just the latest.
   const teams = espn?.teams.some((t) => t.score)
@@ -82,7 +88,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </div>
         {status && <p className={`mt-3 text-base font-medium ${live ? "text-black" : "text-neutral-700"}`}>{status}</p>}
         <dl className="mt-3 space-y-0.5 text-xs text-neutral-500">
-          {sc?.venue && <dd>{sc.venue}</dd>}
+          {venue && <dd>{venue}</dd>}
           {(summary?.startTime || sc?.startTime) && <dd>{formatDateTime((summary?.startTime || sc?.startTime)!)} NZT</dd>}
           {toss && <dd>Toss: {toss}</dd>}
         </dl>

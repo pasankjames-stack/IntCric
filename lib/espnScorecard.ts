@@ -4,12 +4,22 @@
 // docs/superpowers/plans/2026-12-04-in-app-scorecard.md ("Observed ESPN shapes").
 import type { BattingRow, BowlingRow, Innings, TeamScore } from "./types";
 
+// Just the match header: state, status and every innings' total. Used for live cards.
+export type EspnHeader = {
+  state: "pre" | "in" | "post";
+  statusText?: string; // "Stumps"
+  summary?: string; // "West Aust trail by 177 runs"
+  session?: string; // "Day 2"
+  teams: TeamScore[]; // every innings, as in mapSummary ("405 (96.4)", "228/4 (69.3)")
+};
+
 export type EspnScorecard = {
   innings: Innings[]; // in match order (1st innings first)
   teams: TeamScore[]; // header scores, e.g. "342 & 88/2 (24.3)"
   toss?: string; // "New South Wales, elected to bat first"
   closeOfPlay?: string; // latest close-of-play note
   link?: string; // ESPN's own page for the match
+  venue?: string; // "Sydney Cricket Ground"
 };
 
 type Obj = Record<string, unknown>;
@@ -40,10 +50,16 @@ const ordinal = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3
 
 type InningsTotal = { period: number; team: string; runs: number; wickets: number; overs: string; declared: boolean; stats: Record<string, string>; fow: unknown[] };
 
+// The live API nests the match under header.competitions[0]; trimmed copies have it on
+// header itself. Accept both.
+function headerMatch(summary: Obj): Obj {
+  const header = obj(summary.header);
+  const comp = obj(arr(header.competitions)[0]);
+  return arr(comp.competitors).length ? comp : header;
+}
+
 function inningsTotals(summary: Obj): InningsTotal[] {
-  const competitors = arr(obj(arr(obj(summary.header).competitions)[0]).competitors).length
-    ? arr(obj(arr(obj(summary.header).competitions)[0]).competitors)
-    : arr(obj(summary.header).competitors);
+  const competitors = arr(headerMatch(summary).competitors);
   return competitors
     .flatMap((c) =>
       arr(obj(c).linescores)
@@ -79,6 +95,33 @@ function extrasText(stats: Record<string, string>): string | undefined {
     .filter(([, v]) => v && v !== "0")
     .map(([k, v]) => `${k} ${v}`);
   return parts.length ? `${stats.extras} (${parts.join(", ")})` : stats.extras;
+}
+
+// Header scores: each side's innings joined, overs on its latest innings ("342 & 88/2 (24.3)").
+function teamScores(names: string[], totals: InningsTotal[]): TeamScore[] {
+  return names.map((name) => {
+    const mine = totals.filter((t) => t.team === name);
+    const score = mine.map((t, i) => (i === mine.length - 1 ? `${runsText(t)} (${t.overs})` : runsText(t))).join(" & ");
+    return score ? { name, score } : { name };
+  });
+}
+
+export function mapSummaryHeader(json: unknown): EspnHeader | undefined {
+  const summary = obj(json);
+  const match = headerMatch(summary);
+  const status = obj(match.status);
+  const state = str(obj(status.type).state);
+  if (state !== "pre" && state !== "in" && state !== "post") return undefined;
+  const names = arr(match.competitors).map((c) => str(obj(obj(c).team).displayName));
+  if (names.length !== 2 || names.some((n) => !n)) return undefined;
+  const header: EspnHeader = { state, teams: teamScores(names, inningsTotals(summary)) };
+  const statusText = str(obj(status.type).description);
+  const summaryText = str(status.summary);
+  const session = str(status.session);
+  if (statusText) header.statusText = statusText;
+  if (summaryText) header.summary = summaryText;
+  if (session) header.session = session;
+  return header;
 }
 
 export function mapSummary(json: unknown, link?: string): EspnScorecard | undefined {
@@ -163,13 +206,10 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
 
   if (!innings.some((i) => i.batting.length > 0)) return undefined;
 
-  // Header scores: each side's innings joined, overs on its latest innings ("342 & 88/2 (24.3)").
-  const teamNames = rosters.map((r) => str(obj(r.team).displayName));
-  const teams: TeamScore[] = teamNames.map((name) => {
-    const mine = totals.filter((t) => t.team === name);
-    const score = mine.map((t, i) => (i === mine.length - 1 ? `${runsText(t)} (${t.overs})` : runsText(t))).join(" & ");
-    return score ? { name, score } : { name };
-  });
+  const teams = teamScores(
+    rosters.map((r) => str(obj(r.team).displayName)),
+    totals,
+  );
 
   const notes = arr(summary.notes).map(obj);
   const toss = notes.find((n) => n.type === "toss");
@@ -179,5 +219,7 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
   if (toss) result.toss = decode(str(toss.text)).replace(/\s+,/g, ",");
   if (closeOfPlay) result.closeOfPlay = decode(str(closeOfPlay.text));
   if (link) result.link = link;
+  const venue = str(obj(obj(summary.gameInfo).venue).fullName) || str(obj(headerMatch(summary).venue).fullName);
+  if (venue) result.venue = venue;
   return result;
 }

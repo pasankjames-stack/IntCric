@@ -15,6 +15,8 @@ import { isFirstClassSeries, isTourSeries } from "./competitions";
 import { mockScorecard, mockScores } from "./mock";
 import { DAY_MS } from "./time";
 import { matchLabel } from "./matchText";
+import { freshenLiveMatches } from "./espnLive";
+import type { LiveOutcome } from "./liveOverlay";
 
 // ---- Cache times (seconds). Free tier is ~100 requests/day, so be careful. ----
 // "currentMatches" gives live and just-finished matches with every innings, so it drives
@@ -247,13 +249,18 @@ function shareInFlight<T>(fn: () => Promise<T>): () => Promise<T> {
   };
 }
 
-const cachedScores = shareInFlight(
-  unstable_cache(() => callApi<RawScore[]>("cricScore"), ["cricScore"], { revalidate: FIXTURES_CACHE }),
+// fetchedAt is saved with each list (the real fetch time), so the Live page can tell how
+// old a score is even when a copy is kept because CricketData couldn't be reached.
+const cachedScoresWithTime = shareInFlight(
+  unstable_cache(async () => ({ data: await callApi<RawScore[]>("cricScore"), fetchedAt: Date.now() }), ["cricScore-v2"], {
+    revalidate: FIXTURES_CACHE,
+  }),
 );
+const cachedScores = async () => (await cachedScoresWithTime()).data;
 
 // Keeps the response's "info" too, which is where the daily usage figures come from.
 const cachedCurrentWithInfo = shareInFlight(
-  unstable_cache(() => callApiWithInfo<RawScorecard[]>("currentMatches", { offset: "0" }), ["currentMatches-info"], {
+  unstable_cache(async () => ({ ...(await callApiWithInfo<RawScorecard[]>("currentMatches", { offset: "0" })), fetchedAt: Date.now() }), ["currentMatches-info-v2"], {
     revalidate: CURRENT_CACHE,
   }),
 );
@@ -701,21 +708,24 @@ async function buildSchedule(budget: Budget): Promise<{ matches: Match[]; oneDay
 
 // withSchedule: also read the series lists (Fixtures, Results and team pages only, since
 // the Live page doesn't need them).
-export async function getMatches({ withSchedule = false } = {}): Promise<Result<Match[]>> {
+// liveOutcomes: filled in with what the ESPN refresh did to each match (/api/debug?live=1).
+export async function getMatches({ withSchedule = false, liveOutcomes }: { withSchedule?: boolean; liveOutcomes?: LiveOutcome[] } = {}): Promise<Result<Match[]>> {
   const demo = !apiKey();
   if (demo) {
     return { data: mockScores().map((r) => normaliseScore(r)).filter((m): m is Match => m !== null), demo };
   }
 
   // Two calls, each cached. If one fails we still show what the other gives us.
-  const [list, current] = await Promise.allSettled([cachedScores(), cachedCurrent()]);
-  if (list.status === "rejected" && current.status === "rejected") {
-    const e = list.reason;
+  const [listTimed, currentTimed] = await Promise.allSettled([cachedScoresWithTime(), cachedCurrentWithInfo()]);
+  if (listTimed.status === "rejected" && currentTimed.status === "rejected") {
+    const e = listTimed.reason;
     return { data: [], demo, error: e instanceof Error ? e.message : "Could not load matches" };
   }
+  const list = listTimed.status === "fulfilled" ? { status: "fulfilled" as const, value: listTimed.value.data } : listTimed;
+  const current = currentTimed.status === "fulfilled" ? { status: "fulfilled" as const, value: currentTimed.value.data } : currentTimed;
 
   const currentById = new Map((current.status === "fulfilled" ? current.value : []).map((c) => [c.id, c]));
-  const data: Match[] = [];
+  let data: Match[] = [];
   const seen = new Set<string>();
 
   const rawList = list.status === "fulfilled" ? list.value : [];
@@ -745,13 +755,24 @@ export async function getMatches({ withSchedule = false } = {}): Promise<Result<
     if (match) data.push(match);
   }
 
-  // Finished multi-day matches: store their innings while we have them, and fill them
-  // back in once currentMatches has dropped the match.
+  // Live cards: the latest state, status and every innings from ESPN (free), since most
+  // first-class games only have CricketData's 8-hour list (lib/liveOverlay.ts).
+  const fresh = await freshenLiveMatches(data, {
+    cricScoreAt: listTimed.status === "fulfilled" ? listTimed.value.fetchedAt : 0,
+    currentAt: currentTimed.status === "fulfilled" ? currentTimed.value.fetchedAt : undefined,
+    currentIds: new Set(currentById.keys()),
+  });
+  data = fresh.matches;
+  liveOutcomes?.push(...fresh.outcomes.filter((o): o is LiveOutcome => o !== undefined));
+
+  // Finished multi-day matches: store their innings while we have them (from currentMatches,
+  // or from ESPN when it saw the match finish), and fill them back in once currentMatches
+  // has dropped the match.
   await Promise.all(
     data
       .filter((m) => m.state === "result" && m.format !== "ODI")
       .map(async (m) => {
-        const stored = await rememberedTeams(m.id, currentById.has(m.id) ? m.teams : undefined);
+        const stored = await rememberedTeams(m.id, currentById.has(m.id) || m.allInnings ? m.teams : undefined);
         if (stored && !currentById.has(m.id)) {
           m.teams = stored;
           m.allInnings = true;
