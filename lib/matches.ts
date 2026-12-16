@@ -1,9 +1,8 @@
 // Server data layer for pages: ESPN events turned into our Match type.
 import "server-only";
 import type { Match } from "./types";
-import type { EspnScorecard } from "./espnScorecard";
-import { mapSummary } from "./espnScorecard";
-import { eventToMatch, matchFromSummary, parseMatchId } from "./espnToMatch";
+import { matchPageFrom, type MatchPage } from "./matchPage";
+import { eventToMatch, parseMatchId } from "./espnToMatch";
 import { scopeOf } from "./scope";
 import { sortLive } from "./priority";
 import { collectEvents, datesFrom, freshOrLastGood, mapLimit } from "./freshness";
@@ -68,19 +67,12 @@ export async function getRecentResults(days = 14): Promise<Listing> {
   return error ? { data, error } : { data };
 }
 
-export async function getMatchPage(id: string): Promise<{ match: Match; scorecard?: EspnScorecard; error?: string } | undefined> {
+export async function getMatchPage(id: string): Promise<MatchPage | undefined> {
   const parsed = parseMatchId(id);
   if (!parsed) return undefined;
   const { leagueId, eventId } = parsed;
   const r = await freshOrLastGood(() => summaryFresh(leagueId, eventId), () => summaryLastGood(leagueId, eventId));
-  if ("error" in r) return undefined;
-  const match = matchFromSummary(r.value, id);
-  if (!match) return undefined;
-  const links = (r.value as { header?: { links?: { href?: unknown }[] } } | null)?.header?.links;
-  const href = links?.[0]?.href;
-  const scorecard = mapSummary(r.value, typeof href === "string" ? href : undefined);
-  const out = r.staleSince && match.state === "live" ? { ...match, staleSince: r.staleSince } : match;
-  return { match: out, scorecard };
+  return matchPageFrom(r, id);
 }
 
 export async function getScopeDebug(): Promise<{ id: string; teams: string[]; classCard: string; description: string; kept: string | null; dropped: string | null }[]> {

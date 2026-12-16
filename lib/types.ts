@@ -78,9 +78,8 @@ export type NewsItem = {
 };
 
 // Every data function returns this wrapper so the UI can show
-// a "demo data" badge or a friendly error.
+// a friendly error.
 export type Result<T> = {
   data: T;
-  demo: boolean;
   error?: string;
 };

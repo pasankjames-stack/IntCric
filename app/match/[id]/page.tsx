@@ -20,7 +20,18 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const page = await getMatchPage(id);
   if (!page) notFound();
-  const { match, scorecard, error } = page;
+  if ("error" in page) {
+    return (
+      <>
+        <LiveRefresher seconds={30} />
+        <Link href="/" className="mb-2 inline-flex min-h-10 items-center text-sm text-neutral-600">
+          ← Back
+        </Link>
+        <ErrorNote message={page.error} />
+      </>
+    );
+  }
+  const { match, scorecard } = page;
 
   const live = match.state === "live";
   const asOf = match.staleSince ? formatTime(match.staleSince) : undefined;
@@ -62,8 +73,6 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </dl>
       </section>
 
-      {error && <ErrorNote message={error} />}
-
       {innings.length > 0 ? (
         <div className="space-y-3">
           {[...innings].reverse().map((inn, i) => (
@@ -71,7 +80,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           ))}
         </div>
       ) : (
-        !error && match.state === "upcoming" && <EmptyState text="Scorecard will appear once the match starts." />
+        match.state === "upcoming" && <EmptyState text="Scorecard will appear once the match starts." />
       )}
 
       {scorecard && (
