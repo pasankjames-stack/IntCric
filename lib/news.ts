@@ -265,8 +265,6 @@ export async function getNews(team?: string): Promise<Result<NewsItem[]>> {
     // News feeds don't need an API key, so we always try the real feeds first.
     return { data: pick(await cachedNews()), demo: false };
   } catch (e) {
-    // Without an API key we're in demo mode anyway, so show demo headlines.
-    if (!process.env.CRICKET_API_KEY?.trim()) return { data: pick(mockNews()), demo: true };
     return { data: [], demo: false, error: e instanceof Error ? e.message : "Could not load news" };
   }
 }

@@ -41,10 +41,6 @@ export function isTestNation(name: string): boolean {
   return findTestNation(name) !== undefined;
 }
 
-export function teamBySlug(slug: string): Team | undefined {
-  return TEST_NATIONS.find((t) => t.slug === slug);
-}
-
 export function isWomens(text: string): boolean {
   return /\bwomen\b|\bwomen's\b|\bwmn\b/i.test(text);
 }

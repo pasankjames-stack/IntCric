@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Match } from "@/lib/types";
 import { formatDay } from "@/lib/time";
-import { useFavourites } from "@/lib/useFavourites";
+import { PRIORITY_TEAMS, isPriority } from "@/lib/priority";
 import FormatFilter, { type FormatChoice } from "./FormatFilter";
 import MatchCard from "./MatchCard";
 import EmptyState from "./EmptyState";
@@ -13,17 +13,14 @@ type Props = {
   emptyText: string;
   groupByDay?: boolean; // used on Fixtures
   showFilter?: boolean;
-  pinFavourites?: boolean; // off on team pages
 };
 
-export default function MatchList({ matches, emptyText, groupByDay = false, showFilter = true, pinFavourites = true }: Props) {
+export default function MatchList({ matches, emptyText, groupByDay = false, showFilter = true }: Props) {
   const [format, setFormat] = useState<FormatChoice>("All");
-  const { favourites } = useFavourites();
 
   const filtered = matches.filter((m) => format === "All" || m.format === format);
-  const isFav = (m: Match) => pinFavourites && m.teams.some((t) => favourites.includes(t.name));
-  const pinned = filtered.filter(isFav);
-  const rest = filtered.filter((m) => !isFav(m));
+  const pinned = filtered.filter(isPriority);
+  const rest = filtered.filter((m) => !isPriority(m));
 
   return (
     <div>
@@ -33,13 +30,13 @@ export default function MatchList({ matches, emptyText, groupByDay = false, show
 
       {pinned.length > 0 && (
         <Section title="★ Your teams">
-          <Cards matches={pinned} favourites={favourites} groupByDay={groupByDay} />
+          <Cards matches={pinned} favourites={PRIORITY_TEAMS} groupByDay={groupByDay} />
         </Section>
       )}
 
       {rest.length > 0 && (
         <Section title={pinned.length > 0 ? "Everything else" : undefined}>
-          <Cards matches={rest} favourites={favourites} groupByDay={groupByDay} />
+          <Cards matches={rest} favourites={PRIORITY_TEAMS} groupByDay={groupByDay} />
         </Section>
       )}
     </div>
@@ -60,7 +57,7 @@ function Cards({ matches, favourites, groupByDay }: { matches: Match[]; favourit
     return (
       <div className="space-y-3">
         {matches.map((m) => (
-          <MatchCard key={m.id} match={m} favourites={favourites} />
+          <MatchCard key={m.id} match={m} favourites={PRIORITY_TEAMS} />
         ))}
       </div>
     );
@@ -78,7 +75,7 @@ function Cards({ matches, favourites, groupByDay }: { matches: Match[]; favourit
           <h3 className="mb-2 text-base font-semibold text-neutral-800">{day}</h3>
           <div className="space-y-3">
             {list.map((m) => (
-              <MatchCard key={m.id} match={m} favourites={favourites} timeOnly />
+              <MatchCard key={m.id} match={m} favourites={PRIORITY_TEAMS} timeOnly />
             ))}
           </div>
         </div>
