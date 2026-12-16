@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STALE_AFTER_MS, collectEvents, datesFrom, freshOrLastGood, mapLimit } from "./freshness";
+import { collectEvents, datesFrom, freshOrLastGood, mapLimit } from "./freshness";
 import type { EspnEvent } from "./espnMatch";
 
 const NOW = Date.parse("2026-12-16T12:00:00Z");
@@ -10,21 +10,21 @@ const fail = () => async (): Promise<never> => {
 
 describe("freshOrLastGood", () => {
   it("prefers fresh", async () => {
-    const r = await freshOrLastGood(ok("new"), ok({ value: "old", fetchedAt: NOW - 1000 }), NOW);
+    const r = await freshOrLastGood(ok("new"), ok({ value: "old", fetchedAt: NOW - 1000 }));
     expect(r).toEqual({ value: "new" });
   });
   it("falls back with staleSince when last good is 11 min old", async () => {
     const at = NOW - 11 * 60 * 1000;
-    const r = await freshOrLastGood(fail(), ok({ value: "old", fetchedAt: at }), NOW);
+    const r = await freshOrLastGood(fail(), ok({ value: "old", fetchedAt: at }));
     expect(r).toEqual({ value: "old", staleSince: new Date(at).toISOString() });
-    expect(STALE_AFTER_MS).toBe(600000);
   });
-  it("no staleSince when 5 min old", async () => {
-    const r = await freshOrLastGood(fail(), ok({ value: "old", fetchedAt: NOW - 5 * 60 * 1000 }), NOW);
-    expect(r).toEqual({ value: "old" });
+  it("labels any saved copy used after a failed fetch, even 5 min old", async () => {
+    const at = NOW - 5 * 60 * 1000;
+    const r = await freshOrLastGood(fail(), ok({ value: "old", fetchedAt: at }));
+    expect(r).toEqual({ value: "old", staleSince: new Date(at).toISOString() });
   });
   it("returns error when both fail", async () => {
-    const r = await freshOrLastGood(fail(), fail(), NOW);
+    const r = await freshOrLastGood(fail(), fail());
     expect("error" in r).toBe(true);
   });
 });

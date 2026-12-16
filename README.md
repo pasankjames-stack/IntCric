@@ -103,4 +103,5 @@ Common edits:
 - **Add or remove a first-class competition**: `lib/competitions.ts`
 - **Add a news feed**: `lib/news.ts` (the `FEEDS` list)
 - **How long ESPN copies are kept**: the constants and `revalidate` times in `lib/espn.ts`
+- **Errors after a deploy**: if Fixtures or Results ever show an error right after a deploy, it clears within 5 minutes.
 - **Fixtures and Results rebuild time**: `revalidate` at the top of `app/fixtures/page.tsx` and `app/results/page.tsx`

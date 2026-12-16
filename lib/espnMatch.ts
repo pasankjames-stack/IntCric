@@ -67,3 +67,17 @@ export function parseScorepanel(json: unknown): EspnEvent[] {
     }),
   );
 }
+
+// A usable scorepanel body has an array `scores`; anything else counts as a failed fetch.
+export function isScorepanel(json: unknown): boolean {
+  return Array.isArray(obj(json).scores);
+}
+
+// Keeps only the parts of a summary that matchFromSummary and mapSummary read, so the
+// saved copy stays well under Next's 2 MB cache limit.
+export function trimSummary(json: unknown): unknown {
+  const s = obj(json);
+  const out: Obj = {};
+  for (const k of ["header", "gameInfo", "rosters", "notes"]) if (k in s) out[k] = s[k];
+  return out;
+}

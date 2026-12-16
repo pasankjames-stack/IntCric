@@ -3,7 +3,8 @@
 // failure, so a failure is never saved.
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { parseScorepanel, type EspnEvent } from "./espnMatch";
+import { isScorepanel, parseScorepanel, trimSummary, type EspnEvent } from "./espnMatch";
+import { mapSummaryHeader } from "./espnScorecard";
 import type { Saved } from "./freshness";
 
 // ESPN_API_BASE is only for testing against a fake server.
@@ -28,27 +29,40 @@ function fetchJson(url: string): Promise<unknown> {
   return request;
 }
 
+// Like fetchJson, but a 200 with an unusable body is a failure too.
+async function fetchScorepanel(url: string): Promise<EspnEvent[]> {
+  const json = await fetchJson(url);
+  if (!isScorepanel(json)) throw new Error("ESPN returned an unusable scorecard list");
+  return parseScorepanel(json);
+}
+
+async function fetchSummary(url: string): Promise<unknown> {
+  const json = await fetchJson(url);
+  if (!mapSummaryHeader(json)) throw new Error("ESPN returned an unusable match summary");
+  return trimSummary(json);
+}
+
 const scorepanelUrl = (ymd?: string) => `${ESPN_BASE}/sports/cricket/scorepanel${ymd ? `?dates=${ymd}` : ""}`;
 const summaryUrl = (leagueId: string, eventId: string) => `${ESPN_BASE}/sports/cricket/${leagueId}/summary?event=${eventId}`;
 
 // The current (live and recent) list, straight from ESPN.
 export function currentEventsFresh(): Promise<EspnEvent[]> {
-  return fetchJson(scorepanelUrl()).then(parseScorepanel);
+  return fetchScorepanel(scorepanelUrl());
 }
 
 export const currentEventsLastGood: () => Promise<Saved<EspnEvent[]>> = unstable_cache(
-  async () => ({ value: parseScorepanel(await fetchJson(scorepanelUrl())), fetchedAt: Date.now() }),
+  async () => ({ value: await fetchScorepanel(scorepanelUrl()), fetchedAt: Date.now() }),
   ["espn-current-lastgood"],
   { revalidate: LAST_GOOD_SECONDS },
 );
 
-const datePast = unstable_cache(async (ymd: string) => parseScorepanel(await fetchJson(scorepanelUrl(ymd))), ["espn-date-past"], {
+const datePast = unstable_cache(async (ymd: string) => await fetchScorepanel(scorepanelUrl(ymd)), ["espn-date-past"], {
   revalidate: 24 * 60 * 60,
 });
-const dateToday = unstable_cache(async (ymd: string) => parseScorepanel(await fetchJson(scorepanelUrl(ymd))), ["espn-date-today"], {
+const dateToday = unstable_cache(async (ymd: string) => await fetchScorepanel(scorepanelUrl(ymd)), ["espn-date-today"], {
   revalidate: 300,
 });
-const dateFuture = unstable_cache(async (ymd: string) => parseScorepanel(await fetchJson(scorepanelUrl(ymd))), ["espn-date-future"], {
+const dateFuture = unstable_cache(async (ymd: string) => await fetchScorepanel(scorepanelUrl(ymd)), ["espn-date-future"], {
   revalidate: 6 * 60 * 60,
 });
 
@@ -58,11 +72,11 @@ export function eventsForDate(ymd: string, kind: "past" | "today" | "future"): P
 }
 
 export function summaryFresh(leagueId: string, eventId: string): Promise<unknown> {
-  return fetchJson(summaryUrl(leagueId, eventId));
+  return fetchSummary(summaryUrl(leagueId, eventId));
 }
 
 export const summaryLastGood: (leagueId: string, eventId: string) => Promise<Saved<unknown>> = unstable_cache(
-  async (leagueId: string, eventId: string) => ({ value: await fetchJson(summaryUrl(leagueId, eventId)), fetchedAt: Date.now() }),
+  async (leagueId: string, eventId: string) => ({ value: await fetchSummary(summaryUrl(leagueId, eventId)), fetchedAt: Date.now() }),
   ["espn-summary-lastgood"],
   { revalidate: LAST_GOOD_SECONDS },
 );

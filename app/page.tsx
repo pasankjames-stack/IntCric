@@ -19,7 +19,9 @@ export default async function LivePage() {
       <LiveRefresher seconds={LIVE_REFRESH_SECONDS} />
       <PageHeader title="Live" subtitle="Updates every 2 minutes" />
       {error && data.length === 0 && <ErrorNote message={error} />}
-      <TopLiveMatches matches={data} limit={3} emptyText="No matches in progress right now. Check Fixtures for what's next." />
+      {!(error && data.length === 0) && (
+        <TopLiveMatches matches={data} limit={3} emptyText="No matches in progress right now. Check Fixtures for what's next." />
+      )}
       {/* News loads separately so it never holds up the scores. */}
       <div className="mt-2">
         <Suspense fallback={<LatestNewsSkeleton />}>

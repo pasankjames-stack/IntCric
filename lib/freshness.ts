@@ -1,21 +1,19 @@
 // Pure helpers for fresh-or-last-good data and date lists. No network.
 import type { EspnEvent } from "./espnMatch";
 
-export const STALE_AFTER_MS = 10 * 60 * 1000;
 export type Saved<T> = { value: T; fetchedAt: number };
 
 // Runs both at once. Fresh wins when it succeeds; otherwise the last good copy, with
-// staleSince when it is older than STALE_AFTER_MS. Error when both fail.
+// always with staleSince (a saved copy shown because the fetch failed is never "live"). Error when both fail.
 export async function freshOrLastGood<T>(
   fresh: () => Promise<T>,
   lastGood: () => Promise<Saved<T>>,
-  now: number = Date.now(),
 ): Promise<{ value: T; staleSince?: string } | { error: string }> {
   const [f, l] = await Promise.allSettled([fresh(), lastGood()]);
   if (f.status === "fulfilled") return { value: f.value };
   if (l.status === "fulfilled") {
     const { value, fetchedAt } = l.value;
-    return now - fetchedAt > STALE_AFTER_MS ? { value, staleSince: new Date(fetchedAt).toISOString() } : { value };
+    return { value, staleSince: new Date(fetchedAt).toISOString() };
   }
   return { error: f.reason instanceof Error ? f.reason.message : "ESPN unavailable" };
 }

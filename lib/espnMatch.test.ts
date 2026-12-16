@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseScorepanel } from "./espnMatch";
+import { isScorepanel, parseScorepanel } from "./espnMatch";
 
 describe("parseScorepanel", () => {
   test("reads the debug sample", () => {
@@ -107,5 +107,15 @@ describe("parseScorepanel", () => {
       ],
     };
     expect(parseScorepanel(sample)[0]).toMatchObject({ countries: ["NZ", ""], endDate: "2026-12-18T04:00Z" });
+  });
+});
+
+describe("isScorepanel", () => {
+  test("needs an array scores", () => {
+    expect(isScorepanel({ scores: [] })).toBe(true);
+    expect(isScorepanel({ scores: "x" })).toBe(false);
+    expect(isScorepanel({})).toBe(false);
+    expect(isScorepanel(null)).toBe(false);
+    expect(isScorepanel("<html>")).toBe(false);
   });
 });
