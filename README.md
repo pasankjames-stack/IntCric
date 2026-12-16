@@ -8,7 +8,14 @@ so you can add it to your phone's home screen.
 
 ## What it shows
 
-- **Live**: fits on one phone screen. The top 3 live matches, each showing the match number ("2nd Test"), ground and day, the scores, and a line with the session and the state of the game ("Stumps · New Zealand lead by 129 runs"). Sri Lanka and New Zealand matches come first, then other Tests, then other ODIs, then first-class games; within each group the earliest start comes first. LIVE changes to STUMPS, LUNCH, TEA or INNINGS BREAK during breaks. A link shows all live matches. Below: the 3 latest headlines with photos. Refreshes every 2 minutes while open.
+- **Live**: fits on one phone screen. The top 3 live matches, each showing the match number ("2nd Test"), ground and day, the scores, and a line with the session and the state of the game ("Stumps · New Zealand lead by 129 runs"). The matches are ordered in these groups:
+  1. Sri Lanka or New Zealand Tests
+  2. other Tests
+  3. Sri Lanka or New Zealand ODIs
+  4. other ODIs
+  5. first-class games
+
+  Within each group the earliest start comes first. LIVE changes to STUMPS, LUNCH, TEA or INNINGS BREAK during breaks. A link shows all live matches. Below: the 3 latest headlines with photos. Refreshes every 2 minutes while open.
 - **Fixtures**: the next 4 months, in New Zealand time (Pacific/Auckland).
 - **Results**: the last 14 days.
 - **Match**: the innings totals and the full scorecard (batting, bowling, fall of wickets).
