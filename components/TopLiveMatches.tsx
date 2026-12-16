@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { Format, Match } from "@/lib/types";
-import { useFavourites } from "@/lib/useFavourites";
+import type { Match } from "@/lib/types";
+import { PRIORITY_TEAMS, sortLive } from "@/lib/priority";
 import MatchCard from "./MatchCard";
 import EmptyState from "./EmptyState";
 
 // The Live page's match list: the top few live matches, with a button to show the rest.
-// Order: up-to-date scores before ones that couldn't be refreshed; then Tests, ODIs,
-// first-class. Within a format, favourite teams come first, then the earliest start.
-const FORMAT_ORDER: Record<Format, number> = { Test: 0, ODI: 1, "First-class": 2 };
+// Order comes from sortLive (SL/NZ Tests, other Tests, SL/NZ ODIs, other ODIs, first-class).
 
 type Props = {
   matches: Match[];
@@ -18,18 +16,11 @@ type Props = {
 };
 
 export default function TopLiveMatches({ matches, limit = 3, emptyText }: Props) {
-  const { favourites } = useFavourites();
   const [showAll, setShowAll] = useState(false);
 
   if (matches.length === 0) return <EmptyState text={emptyText} />;
 
-  const isFav = (m: Match) => (m.teams.some((t) => favourites.includes(t.name)) ? 0 : 1);
-  const isStale = (m: Match) => (m.staleSince ? 1 : 0);
-  const sorted = [...matches].sort(
-    (a, b) =>
-      isStale(a) - isStale(b) ||
-      FORMAT_ORDER[a.format] - FORMAT_ORDER[b.format] || isFav(a) - isFav(b) || a.startTime.localeCompare(b.startTime),
-  );
+  const sorted = sortLive(matches);
   const shown = showAll ? sorted : sorted.slice(0, limit);
   const hidden = sorted.length - limit;
 
@@ -37,7 +28,7 @@ export default function TopLiveMatches({ matches, limit = 3, emptyText }: Props)
     <div>
       <div className="space-y-2">
         {shown.map((m) => (
-          <MatchCard key={m.id} match={m} favourites={favourites} compact />
+          <MatchCard key={m.id} match={m} favourites={PRIORITY_TEAMS} compact />
         ))}
       </div>
       {hidden > 0 && (

@@ -1,4 +1,4 @@
-// Men's domestic first-class competitions in the Test-playing nations.
+// Men's domestic first-class competitions in the eight first-class countries.
 // A match counts as first-class if its series name matches one of these.
 // To add a competition, add a word or phrase that appears in its series name.
 
@@ -10,11 +10,7 @@ export const FIRST_CLASS_COMPETITIONS: { country: string; match: RegExp }[] = [
   { country: "Pakistan", match: /quaid-?e-?azam trophy|president'?s trophy/i },
   { country: "South Africa", match: /(4|four)-?day (domestic )?series|csa (4|four)-?day|first-class series/i },
   { country: "Sri Lanka", match: /major (league|clubs).*(tier a|first[- ]class|3[- ]day|4[- ]day)|national super league 4/i },
-  { country: "Bangladesh", match: /national cricket league|bangladesh cricket league|\bncl\b/i },
   { country: "West Indies", match: /west indies championship|regional 4-?day|4-?day championship/i },
-  { country: "Zimbabwe", match: /logan cup/i },
-  { country: "Afghanistan", match: /ahmad shah abdali/i },
-  { country: "Ireland", match: /inter-?provincial championship/i },
 ];
 
 // Touring "A" sides and warm-ups also count when the match is multi-day.

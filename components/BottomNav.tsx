@@ -9,7 +9,6 @@ const TABS = [
   { href: "/fixtures", label: "Fixtures", icon: "fixtures" },
   { href: "/results", label: "Results", icon: "results" },
   { href: "/news", label: "News", icon: "news" },
-  { href: "/teams", label: "Teams", icon: "teams" },
 ] as const;
 
 export default function BottomNav() {

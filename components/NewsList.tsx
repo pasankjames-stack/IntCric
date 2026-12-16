@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import type { NewsItem } from "@/lib/types";
-import { useFavourites } from "@/lib/useFavourites";
+import { PRIORITY_TEAMS } from "@/lib/priority";
 import NewsCard from "./NewsCard";
 import EmptyState from "./EmptyState";
 
 // News with a "My teams / All" toggle.
 export default function NewsList({ items, showToggle = true }: { items: NewsItem[]; showToggle?: boolean }) {
-  const { favourites } = useFavourites();
   const [mine, setMine] = useState(false);
-  const shown = mine ? items.filter((n) => n.teams.some((t) => favourites.includes(t))) : items;
+  const shown = mine ? items.filter((n) => n.teams.some((t) => PRIORITY_TEAMS.includes(t))) : items;
 
   return (
     <div>

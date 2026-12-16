@@ -22,7 +22,6 @@ export type Match = {
   label?: string; // e.g. "2nd Test", "Only Test", "1st ODI" (from the match name)
   venue?: string; // e.g. "Basin Reserve, Wellington"
   situation?: string; // worked out from the innings, e.g. "Sri Lanka need 23 runs to win"
-  providerType?: string; // the data provider's own match type, for debugging filters
   allInnings?: boolean; // true when scores include every innings, not just the latest
   staleSince?: string; // ISO time the shown live score was fetched, set only when it is too old to call live
 };
@@ -79,9 +78,8 @@ export type NewsItem = {
 };
 
 // Every data function returns this wrapper so the UI can show
-// a "demo data" badge or a friendly error.
+// a friendly error.
 export type Result<T> = {
   data: T;
-  demo: boolean;
   error?: string;
 };

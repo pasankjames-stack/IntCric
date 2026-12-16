@@ -124,17 +124,6 @@ async function fetchAllNews(): Promise<NewsItem[]> {
 
 const cachedNews = unstable_cache(fetchAllNews, ["news"], { revalidate: NEWS_CACHE });
 
-function mockNews(): NewsItem[] {
-  const ago = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
-  return [
-    { title: "Williamson century puts New Zealand in control at the Basin", link: "https://example.com/1", source: "Demo", published: ago(2), summary: "Kane Williamson's 33rd Test hundred gave New Zealand the upper hand against Sri Lanka on day two.", teams: ["New Zealand", "Sri Lanka"] },
-    { title: "Sri Lanka name unchanged squad for second Test", link: "https://example.com/2", source: "Demo", published: ago(9), summary: "Selectors keep faith with the XI that drew in Christchurch.", teams: ["Sri Lanka"] },
-    { title: "England confirm Test squad to face India", link: "https://example.com/3", source: "Demo", published: ago(20), summary: "Uncapped seamer included for the opening Test of the summer.", teams: ["England", "India"] },
-    { title: "Pakistan chase down 288 in Durban ODI thriller", link: "https://example.com/4", source: "Demo", published: ago(30), teams: ["Pakistan", "South Africa"] },
-    { title: "Zimbabwe seal ODI series win in Bangladesh", link: "https://example.com/5", source: "Demo", published: ago(50), teams: ["Zimbabwe", "Bangladesh"] },
-  ];
-}
-
 // The share image an article page declares (og:image / twitter:image). Used when the feed
 // itself has no photo. Short timeout so the page never waits long.
 async function articleImageLookup(link: string): Promise<{ status: number | string; image: string | null }> {
@@ -212,8 +201,7 @@ const PHOTO_FALLBACK_HOURS = 24;
 // 3. If there aren't enough, fill up with the newest stories without one.
 // Shown newest first.
 export async function getTopHeadlines(count = 3): Promise<NewsItem[]> {
-  const { data, demo } = await getNews();
-  if (demo) return data.slice(0, count);
+  const { data } = await getNews();
   const candidates = await Promise.all(
     data.slice(0, count + 2).map(async (n) => {
       if (n.image) return n;
@@ -263,10 +251,8 @@ export async function getNews(team?: string): Promise<Result<NewsItem[]>> {
   const pick = (all: NewsItem[]) => (team ? all.filter((n) => n.teams.includes(team)) : all).slice(0, 60);
   try {
     // News feeds don't need an API key, so we always try the real feeds first.
-    return { data: pick(await cachedNews()), demo: false };
+    return { data: pick(await cachedNews()) };
   } catch (e) {
-    // Without an API key we're in demo mode anyway, so show demo headlines.
-    if (!process.env.CRICKET_API_KEY?.trim()) return { data: pick(mockNews()), demo: true };
-    return { data: [], demo: false, error: e instanceof Error ? e.message : "Could not load news" };
+    return { data: [], error: e instanceof Error ? e.message : "Could not load news" };
   }
 }
