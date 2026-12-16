@@ -1,0 +1,4968 @@
+{
+ "header": {
+  "id": "1552542",
+  "uid": "s:200~e:1552542",
+  "name": "Central Districts v Auckland",
+  "shortName": "CD v AUCK",
+  "description": "10th Match, Plunket Shield at Napier, Dec 15-18 2026",
+  "season": {
+   "year": 2026,
+   "slug": "plunket-shield",
+   "current": true,
+   "type": 8828
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "1552542",
+    "uid": "s:200~e:1552542~c:1552542",
+    "description": "10th Match",
+    "date": "2026-12-14T21:30Z",
+    "endDate": "2026-12-18T23:59Z",
+    "neutralSite": true,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": false,
+    "liveAvailable": false,
+    "fastcastAvailable": false,
+    "preCommentaryAvailable": false,
+    "updatesOnly": false,
+    "limitedOvers": false,
+    "recent": true,
+    "reducedOvers": false,
+    "class": {
+     "internationalClassId": "0",
+     "generalClassId": "4",
+     "generalClassCard": "First-class",
+     "name": "First-class matches",
+     "eventType": "Test"
+    },
+    "onWatchESPN": false,
+    "competitors": [
+     {
+      "id": "2482",
+      "uid": "s:200~e:1552542~c:1552542~t:2482",
+      "order": 2,
+      "homeAway": "home",
+      "winner": false,
+      "score": "127",
+      "team": {
+       "id": "2482",
+       "uid": "s:200~t:2482",
+       "location": "New Zealand",
+       "name": "Central Districts",
+       "nickname": "Central Districts",
+       "abbreviation": "CD",
+       "displayName": "Central Districts",
+       "color": "#357203",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/cricket/500/2482.png",
+         "rel": [
+          "full",
+          "default"
+         ]
+        }
+       ],
+       "links": [
+        {
+         "rel": [
+          "clubhouse",
+          "desktop"
+         ],
+         "href": "https://www.espn.in/cricket/team/_/id/2482/central-districts",
+         "text": "Clubhouse"
+        }
+       ]
+      },
+      "linescores": [
+       {
+        "period": 1,
+        "source": {
+         "description": "Dougie",
+         "id": 1
+        },
+        "wickets": 0,
+        "runs": 0,
+        "overs": 47.4,
+        "isBatting": false,
+        "description": "all out",
+        "isCurrent": 0,
+        "target": 0,
+        "followOn": 0,
+        "statistics": {}
+       },
+       {
+        "period": 2,
+        "source": {
+         "description": "Dougie",
+         "id": 1
+        },
+        "wickets": 10,
+        "runs": 127,
+        "overs": 36.5,
+        "isBatting": true,
+        "fours": 13,
+        "sixes": 1,
+        "score": "127",
+        "description": "all out",
+        "isCurrent": 0,
+        "target": 0,
+        "followOn": 0,
+        "statistics": {
+         "id": "0",
+         "name": "Total",
+         "abbreviation": "Total",
+         "categories": [
+          {
+           "name": "general",
+           "displayName": "General",
+           "shortDisplayName": "General",
+           "abbreviation": "gen",
+           "stats": [
+            {
+             "name": "ballLimit",
+             "displayName": "Ball Limit",
+             "shortDisplayName": "BL",
+             "description": "Ball Limit",
+             "abbreviation": "BL",
+             "type": "balllimit",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "balls",
+             "displayName": "Balls",
+             "shortDisplayName": "B",
+             "description": "Balls",
+             "abbreviation": "B",
+             "type": "balls",
+             "value": "221",
+             "displayValue": "221"
+            },
+            {
+             "name": "bpo",
+             "displayName": "Bpo",
+             "shortDisplayName": "B",
+             "description": "Bpo",
+             "abbreviation": "B",
+             "type": "bpo",
+             "value": "6",
+             "displayValue": "6"
+            },
+            {
+             "name": "byes",
+             "displayName": "Byes",
+             "shortDisplayName": "B",
+             "description": "Byes",
+             "abbreviation": "B",
+             "type": "byes",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "extras",
+             "displayName": "Extras",
+             "shortDisplayName": "E",
+             "description": "Extras",
+             "abbreviation": "E",
+             "type": "extras",
+             "value": "15",
+             "displayValue": "15"
+            },
+            {
+             "name": "lead",
+             "displayName": "Lead",
+             "shortDisplayName": "L",
+             "description": "Lead",
+             "abbreviation": "L",
+             "type": "lead",
+             "value": "-20",
+             "displayValue": "-20"
+            },
+            {
+             "name": "legbyes",
+             "displayName": "Legbyes",
+             "shortDisplayName": "L",
+             "description": "Legbyes",
+             "abbreviation": "L",
+             "type": "legbyes",
+             "value": "11",
+             "displayValue": "11"
+            },
+            {
+             "name": "liveCurrent",
+             "displayName": "Live Current",
+             "shortDisplayName": "LC",
+             "description": "Live Current",
+             "abbreviation": "LC",
+             "type": "livecurrent",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "minutes",
+             "displayName": "Minutes",
+             "shortDisplayName": "M",
+             "description": "Minutes",
+             "abbreviation": "M",
+             "type": "minutes",
+             "value": "183",
+             "displayValue": "183"
+            },
+            {
+             "name": "miscounted",
+             "displayName": "Miscounted",
+             "shortDisplayName": "M",
+             "description": "Miscounted",
+             "abbreviation": "M",
+             "type": "miscounted",
+             "value": "",
+             "displayValue": ""
+            },
+            {
+             "name": "noballs",
+             "displayName": "Noballs",
+             "shortDisplayName": "N",
+             "description": "Noballs",
+             "abbreviation": "N",
+             "type": "noballs",
+             "value": "3",
+             "displayValue": "3"
+            },
+            {
+             "name": "oldPenaltyOrBonus",
+             "displayName": "Old Penalty Or Bonus",
+             "shortDisplayName": "OPOB",
+             "description": "Old Penalty Or Bonus",
+             "abbreviation": "OPOB",
+             "type": "oldpenaltyorbonus",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "overLimit",
+             "displayName": "Over Limit",
+             "shortDisplayName": "OL",
+             "description": "Over Limit",
+             "abbreviation": "OL",
+             "type": "overlimit",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "overLimitRunRate",
+             "displayName": "Over Limit Run Rate",
+             "shortDisplayName": "OLRR",
+             "description": "Over Limit Run Rate",
+             "abbreviation": "OLRR",
+             "type": "overlimitrunrate",
+             "value": "",
+             "displayValue": ""
+            },
+            {
+             "name": "overSplitLimit",
+             "displayName": "Over Split Limit",
+             "shortDisplayName": "OSL",
+             "description": "Over Split Limit",
+             "abbreviation": "OSL",
+             "type": "oversplitlimit",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "overs",
+             "displayName": "Overs",
+             "shortDisplayName": "O",
+             "description": "Overs",
+             "abbreviation": "O",
+             "type": "overs",
+             "value": "36.5",
+             "displayValue": "36.5"
+            },
+            {
+             "name": "oversDocked",
+             "displayName": "Overs Docked",
+             "shortDisplayName": "OD",
+             "description": "Overs Docked",
+             "abbreviation": "OD",
+             "type": "oversdocked",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penalties",
+             "displayName": "Penalties",
+             "shortDisplayName": "P",
+             "description": "Penalties",
+             "abbreviation": "P",
+             "type": "penalties",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penaltiesFieldEnd",
+             "displayName": "Penalties Field End",
+             "shortDisplayName": "PFE",
+             "description": "Penalties Field End",
+             "abbreviation": "PFE",
+             "type": "penaltiesfieldend",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penaltiesFieldStart",
+             "displayName": "Penalties Field Start",
+             "shortDisplayName": "PFS",
+             "description": "Penalties Field Start",
+             "abbreviation": "PFS",
+             "type": "penaltiesfieldstart",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "recentOvers",
+             "displayName": "Recent Overs",
+             "shortDisplayName": "RO",
+             "description": "Recent Overs",
+             "abbreviation": "RO",
+             "type": "recentovers",
+             "value": "10",
+             "displayValue": "10"
+            },
+            {
+             "name": "remainingOvers",
+             "displayName": "Remaining Overs",
+             "shortDisplayName": "RO",
+             "description": "Remaining Overs",
+             "abbreviation": "RO",
+             "type": "remainingovers",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "runInRecentOvers",
+             "displayName": "Run In Recent Overs",
+             "shortDisplayName": "RIRO",
+             "description": "Run In Recent Overs",
+             "abbreviation": "RIRO",
+             "type": "runinrecentovers",
+             "value": "32",
+             "displayValue": "32"
+            },
+            {
+             "name": "runRate",
+             "displayName": "Run Rate",
+             "shortDisplayName": "RR",
+             "description": "Run Rate",
+             "abbreviation": "RR",
+             "type": "runrate",
+             "value": "3.44",
+             "displayValue": "3.44"
+            },
+            {
+             "name": "runRateInRecentOvers",
+             "displayName": "Run Rate In Recent Overs",
+             "shortDisplayName": "RRIRO",
+             "description": "Run Rate In Recent Overs",
+             "abbreviation": "RRIRO",
+             "type": "runrateinrecentovers",
+             "value": "3.2",
+             "displayValue": "3.2"
+            },
+            {
+             "name": "runs",
+             "displayName": "Runs",
+             "shortDisplayName": "R",
+             "description": "Runs",
+             "abbreviation": "R",
+             "type": "runs",
+             "value": "127",
+             "displayValue": "127"
+            },
+            {
+             "name": "target",
+             "displayName": "Target",
+             "shortDisplayName": "T",
+             "description": "Target",
+             "abbreviation": "T",
+             "type": "target",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedMinutes",
+             "displayName": "Targetachieved Minutes",
+             "shortDisplayName": "TM",
+             "description": "Targetachieved Minutes",
+             "abbreviation": "TM",
+             "type": "targetachievedminutes",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedOvers",
+             "displayName": "Targetachieved Overs",
+             "shortDisplayName": "TO",
+             "description": "Targetachieved Overs",
+             "abbreviation": "TO",
+             "type": "targetachievedovers",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "targetachievedRuns",
+             "displayName": "Targetachieved Runs",
+             "shortDisplayName": "TR",
+             "description": "Targetachieved Runs",
+             "abbreviation": "TR",
+             "type": "targetachievedruns",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedWickets",
+             "displayName": "Targetachieved Wickets",
+             "shortDisplayName": "TW",
+             "description": "Targetachieved Wickets",
+             "abbreviation": "TW",
+             "type": "targetachievedwickets",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "wicketInRecentOvers",
+             "displayName": "Wicket In Recent Overs",
+             "shortDisplayName": "WIRO",
+             "description": "Wicket In Recent Overs",
+             "abbreviation": "WIRO",
+             "type": "wicketinrecentovers",
+             "value": "3",
+             "displayValue": "3"
+            },
+            {
+             "name": "wickets",
+             "displayName": "Wickets",
+             "shortDisplayName": "W",
+             "description": "Wickets",
+             "abbreviation": "W",
+             "type": "wickets",
+             "value": "10",
+             "displayValue": "10"
+            },
+            {
+             "name": "wides",
+             "displayName": "Wides",
+             "shortDisplayName": "W",
+             "description": "Wides",
+             "abbreviation": "W",
+             "type": "wides",
+             "value": "1",
+             "displayValue": "1"
+            }
+           ]
+          }
+         ],
+         "overs": [
+          [
+           {
+            "number": "1",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "2",
+            "runs": "1",
+            "wicket": [
+             {
+              "ballsFaced": "3",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375338",
+               "shortText": "Olliver to Bettelheim, OUT",
+               "text": ""
+              },
+              "dismissalCard": "",
+              "fours": 0,
+              "fow": "4/1",
+              "minutes": "6",
+              "number": 1,
+              "over": "1.2",
+              "runs": 1,
+              "shortText": " b Olliver",
+              "sixes": 0,
+              "strikeRate": "33.33"
+             }
+            ]
+           },
+           {
+            "number": "3",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "4",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "5",
+            "runs": "1",
+            "wicket": [
+             {
+              "ballsFaced": "15",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375359",
+               "shortText": "Keene to Heaphy, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "12/2",
+              "minutes": "23",
+              "number": 2,
+              "over": "4.5",
+              "runs": 3,
+              "shortText": "c &dagger;Fletcher b Keene",
+              "sixes": 0,
+              "strikeRate": "20"
+             }
+            ]
+           },
+           {
+            "number": "6",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "13",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375362",
+               "shortText": "Olliver to Schmulian, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "1",
+              "fow": "12/3",
+              "minutes": "20",
+              "number": 3,
+              "over": "5.2",
+              "runs": 6,
+              "shortText": "c &dagger;Fletcher b Olliver",
+              "sixes": 0,
+              "strikeRate": "46.15"
+             }
+            ]
+           },
+           {
+            "number": "7",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "8",
+            "runs": "2",
+            "wicket": [
+             {
+              "ballsFaced": "4",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375375",
+               "shortText": "Olliver to Bruce, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "17/4",
+              "minutes": "13",
+              "number": 4,
+              "over": "7.3",
+              "runs": 1,
+              "shortText": "c Sandhu b Olliver",
+              "sixes": 0,
+              "strikeRate": "25"
+             }
+            ]
+           },
+           {
+            "number": "9",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "10",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "11",
+            "runs": "7",
+            "wicket": []
+           },
+           {
+            "number": "12",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "16",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375398",
+               "shortText": "Olliver to Clarkson, OUT",
+               "text": ""
+              },
+              "dismissalCard": "",
+              "fours": "2",
+              "fow": "30/5",
+              "minutes": "17",
+              "number": 5,
+              "over": "11.1",
+              "runs": 11,
+              "shortText": " b Olliver",
+              "sixes": 0,
+              "strikeRate": "68.75"
+             }
+            ]
+           },
+           {
+            "number": "13",
+            "runs": "6",
+            "wicket": []
+           },
+           {
+            "number": "14",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "15",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "16",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "17",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "18",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "19",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "20",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "21",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "22",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "23",
+            "runs": "7",
+            "wicket": []
+           },
+           {
+            "number": "24",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "25",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "26",
+            "runs": "4",
+            "wicket": [
+             {
+              "ballsFaced": "41",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375484",
+               "shortText": "Samrath Singh to Schaw, OUT",
+               "text": ""
+              },
+              "dismissalCard": "",
+              "fours": "3",
+              "fow": "77/6",
+              "minutes": "66",
+              "number": 6,
+              "over": "25.2",
+              "runs": 21,
+              "shortText": " b Samrath Singh",
+              "sixes": 0,
+              "strikeRate": "51.21"
+             },
+             {
+              "ballsFaced": "1",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375485",
+               "shortText": "Samrath Singh to Randell, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "77/7",
+              "minutes": "1",
+              "number": 7,
+              "over": "25.3",
+              "runs": 0,
+              "shortText": "c &dagger;Fletcher b Samrath Singh",
+              "sixes": 0,
+              "strikeRate": "0"
+             }
+            ]
+           },
+           {
+            "number": "27",
+            "runs": "10",
+            "wicket": []
+           },
+           {
+            "number": "28",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "29",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "30",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "31",
+            "runs": "6",
+            "wicket": [
+             {
+              "ballsFaced": "13",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375515",
+               "shortText": "Sandhu to Gibson, OUT",
+               "text": ""
+              },
+              "dismissalCard": "",
+              "fours": "1",
+              "fow": "101/8",
+              "minutes": "22",
+              "number": 8,
+              "over": "30.2",
+              "runs": 7,
+              "shortText": " b Sandhu",
+              "sixes": 0,
+              "strikeRate": "53.84"
+             }
+            ]
+           },
+           {
+            "number": "32",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "33",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "34",
+            "runs": "6",
+            "wicket": []
+           },
+           {
+            "number": "35",
+            "runs": "8",
+            "wicket": [
+             {
+              "ballsFaced": "10",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375543",
+               "shortText": "Sandhu to Mabin, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "2",
+              "fow": "122/9",
+              "minutes": "23",
+              "number": 9,
+              "over": "34.5",
+              "runs": 10,
+              "shortText": "c Phillips b Sandhu",
+              "sixes": 0,
+              "strikeRate": "100"
+             }
+            ]
+           },
+           {
+            "number": "36",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "37",
+            "runs": "2",
+            "wicket": [
+             {
+              "ballsFaced": "105",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375555",
+               "shortText": "Keene to Cleaver, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "4",
+              "fow": "127/10",
+              "minutes": "156",
+              "number": 10,
+              "over": "36.5",
+              "runs": 50,
+              "shortText": "c &dagger;Fletcher b Keene",
+              "sixes": "1",
+              "strikeRate": "47.61"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        "partnerships": [
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/1",
+          "wicketNumber": 1,
+          "wicketName": "1st",
+          "fowType": "out",
+          "overs": 1.2,
+          "runs": 4,
+          "runRate": 3,
+          "start": {
+           "overs": "0",
+           "runs": "0",
+           "wickets": "0"
+          },
+          "end": {
+           "overs": "1.2",
+           "runs": 4,
+           "wickets": 1
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/2",
+          "wicketNumber": 2,
+          "wicketName": "2nd",
+          "fowType": "out",
+          "overs": 3.3,
+          "runs": 8,
+          "runRate": 2.28,
+          "start": {
+           "overs": "1.2",
+           "runs": 4,
+           "wickets": 1
+          },
+          "end": {
+           "overs": "4.5",
+           "runs": 12,
+           "wickets": 2
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/3",
+          "wicketNumber": 3,
+          "wicketName": "3rd",
+          "fowType": "out",
+          "overs": 0.3,
+          "runs": 0,
+          "runRate": 0,
+          "start": {
+           "overs": "4.5",
+           "runs": 12,
+           "wickets": 2
+          },
+          "end": {
+           "overs": "5.2",
+           "runs": 12,
+           "wickets": 3
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/4",
+          "wicketNumber": 4,
+          "wicketName": "4th",
+          "fowType": "out",
+          "overs": 2.1,
+          "runs": 5,
+          "runRate": 2.3,
+          "start": {
+           "overs": "5.2",
+           "runs": 12,
+           "wickets": 3
+          },
+          "end": {
+           "overs": "7.3",
+           "runs": 17,
+           "wickets": 4
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/5",
+          "wicketNumber": 5,
+          "wicketName": "5th",
+          "fowType": "out",
+          "overs": 3.4,
+          "runs": 13,
+          "runRate": 3.54,
+          "start": {
+           "overs": "7.3",
+           "runs": 17,
+           "wickets": 4
+          },
+          "end": {
+           "overs": "11.1",
+           "runs": 30,
+           "wickets": 5
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/6",
+          "wicketNumber": 6,
+          "wicketName": "6th",
+          "fowType": "out",
+          "overs": 14.1,
+          "runs": 47,
+          "runRate": 3.31,
+          "start": {
+           "overs": "11.1",
+           "runs": 30,
+           "wickets": 5
+          },
+          "end": {
+           "overs": "25.2",
+           "runs": 77,
+           "wickets": 6
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/7",
+          "wicketNumber": 7,
+          "wicketName": "7th",
+          "fowType": "out",
+          "overs": 0.1,
+          "runs": 0,
+          "runRate": 0,
+          "start": {
+           "overs": "25.2",
+           "runs": 77,
+           "wickets": 6
+          },
+          "end": {
+           "overs": "25.3",
+           "runs": 77,
+           "wickets": 7
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/8",
+          "wicketNumber": 8,
+          "wicketName": "8th",
+          "fowType": "out",
+          "overs": 4.5,
+          "runs": 24,
+          "runRate": 4.96,
+          "start": {
+           "overs": "25.3",
+           "runs": 77,
+           "wickets": 7
+          },
+          "end": {
+           "overs": "30.2",
+           "runs": 101,
+           "wickets": 8
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/9",
+          "wicketNumber": 9,
+          "wicketName": "9th",
+          "fowType": "out",
+          "overs": 4.3,
+          "runs": 21,
+          "runRate": 4.66,
+          "start": {
+           "overs": "30.2",
+           "runs": 101,
+           "wickets": 8
+          },
+          "end": {
+           "overs": "34.5",
+           "runs": 122,
+           "wickets": 9
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/partnerships/10",
+          "wicketNumber": 10,
+          "wicketName": "10th",
+          "fowType": "out",
+          "overs": 2,
+          "runs": 5,
+          "runRate": 2.5,
+          "start": {
+           "overs": "34.5",
+           "runs": 122,
+           "wickets": 9
+          },
+          "end": {
+           "overs": "36.5",
+           "runs": 127,
+           "wickets": 10
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         }
+        ],
+        "fow": [
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/1",
+          "wicketNumber": 1,
+          "wicketOver": 1.2,
+          "fowType": "out",
+          "runs": 4,
+          "runsScored": 1,
+          "ballsFaced": 3,
+          "athlete": {
+           "id": "1511555",
+           "guid": "",
+           "uid": "s:200~a:1511555",
+           "name": "Taylor Bettelheim",
+           "lastName": "Bettelheim",
+           "shortName": "Bettelheim",
+           "fullName": "Taylor James Bettelheim",
+           "displayName": "Taylor Bettelheim",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "TJ Bettelheim",
+           "fieldingName": "Bettelheim",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1511555.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/2",
+          "wicketNumber": 2,
+          "wicketOver": 4.5,
+          "fowType": "out",
+          "runs": 12,
+          "runsScored": 3,
+          "ballsFaced": 15,
+          "athlete": {
+           "id": "1343344",
+           "guid": "ed49c7ee-467f-3504-8d69-44f84f740b1e",
+           "uid": "s:200~a:1343344",
+           "name": "Curtis Heaphy",
+           "lastName": "Heaphy",
+           "shortName": "Heaphy",
+           "fullName": "Curtis George Heaphy",
+           "displayName": "Curtis Heaphy",
+           "position": {
+            "abbreviation": "WBT"
+           },
+           "battingName": "CG Heaphy",
+           "fieldingName": "Heaphy",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1343344.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/3",
+          "wicketNumber": 3,
+          "wicketOver": 5.2,
+          "fowType": "out",
+          "runs": 12,
+          "runsScored": 6,
+          "ballsFaced": 13,
+          "athlete": {
+           "id": "599400",
+           "guid": "a7396b8f-5bd1-16e7-d367-f9cb63b76b20",
+           "uid": "s:200~a:599400",
+           "name": "Brad Schmulian",
+           "lastName": "Schmulian",
+           "shortName": "Schmulian",
+           "fullName": "Bradley Dean Schmulian",
+           "displayName": "Brad Schmulian",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "BD Schmulian",
+           "fieldingName": "Schmulian",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/599400.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/4",
+          "wicketNumber": 4,
+          "wicketOver": 7.3,
+          "fowType": "out",
+          "runs": 17,
+          "runsScored": 1,
+          "ballsFaced": 4,
+          "athlete": {
+           "id": "707113",
+           "guid": "0050a35f-0ea8-6987-8934-5e80d0c3a5ce",
+           "uid": "s:200~a:707113",
+           "name": "Tom Bruce",
+           "lastName": "Bruce",
+           "shortName": "Bruce",
+           "fullName": "Thomas Charles Bruce",
+           "displayName": "Tom Bruce",
+           "position": {
+            "abbreviation": "TBT"
+           },
+           "battingName": "TC Bruce",
+           "fieldingName": "Bruce",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/full/707113.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/707113.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/5",
+          "wicketNumber": 5,
+          "wicketOver": 11.1,
+          "fowType": "out",
+          "runs": 30,
+          "runsScored": 11,
+          "ballsFaced": 16,
+          "athlete": {
+           "id": "928015",
+           "guid": "807fd4ea-e74e-bee4-4a84-fec2c18a71d1",
+           "uid": "s:200~a:928015",
+           "name": "Josh Clarkson",
+           "lastName": "Clarkson",
+           "shortName": "Clarkson",
+           "fullName": "Joshua Andrew Clarkson",
+           "displayName": "Josh Clarkson",
+           "position": {
+            "abbreviation": "BTA"
+           },
+           "battingName": "JA Clarkson",
+           "fieldingName": "Clarkson",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/928015.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/6",
+          "wicketNumber": 6,
+          "wicketOver": 25.2,
+          "fowType": "out",
+          "runs": 77,
+          "runsScored": 21,
+          "ballsFaced": 41,
+          "athlete": {
+           "id": "1353679",
+           "guid": "73a4edc7-5e3c-3a95-a484-d213fe1eb1ae",
+           "uid": "s:200~a:1353679",
+           "name": "Angus Schaw",
+           "lastName": "Schaw",
+           "shortName": "Schaw",
+           "fullName": "Angus Robert Schaw",
+           "displayName": "Angus Schaw",
+           "position": {
+            "abbreviation": "BL"
+           },
+           "battingName": "AR Schaw",
+           "fieldingName": "Schaw",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1353679.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/7",
+          "wicketNumber": 7,
+          "wicketOver": 25.3,
+          "fowType": "out",
+          "runs": 77,
+          "runsScored": 0,
+          "ballsFaced": 1,
+          "athlete": {
+           "id": "707193",
+           "guid": "8b069ca3-2bdc-0673-fc62-a1288f12ffdb",
+           "uid": "s:200~a:707193",
+           "name": "Brett Randell",
+           "lastName": "Randell",
+           "shortName": "Randell",
+           "fullName": "Brett Graham Randell",
+           "displayName": "Brett Randell",
+           "position": {
+            "abbreviation": "BL"
+           },
+           "battingName": "BG Randell",
+           "fieldingName": "Randell",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/707193.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/8",
+          "wicketNumber": 8,
+          "wicketOver": 30.2,
+          "fowType": "out",
+          "runs": 101,
+          "runsScored": 7,
+          "ballsFaced": 13,
+          "athlete": {
+           "id": "1206406",
+           "guid": "339db7cc-e287-3c10-9cbb-7144b427dfb6",
+           "uid": "s:200~a:1206406",
+           "name": "Jake Gibson",
+           "lastName": "Gibson",
+           "shortName": "Gibson",
+           "fullName": "Jacob Michael Gibson",
+           "displayName": "Jake Gibson",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "JM Gibson",
+           "fieldingName": "Gibson",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1206406.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/9",
+          "wicketNumber": 9,
+          "wicketOver": 34.5,
+          "fowType": "out",
+          "runs": 122,
+          "runsScored": 10,
+          "ballsFaced": 10,
+          "athlete": {
+           "id": "1348754",
+           "guid": "bb110fba-75ab-36ac-a23c-4c9b65d3aa9f",
+           "uid": "s:200~a:1348754",
+           "name": "Oscar Mabin",
+           "lastName": "Mabin",
+           "shortName": "Mabin",
+           "fullName": "Oscar Ellis Mabin",
+           "displayName": "Oscar Mabin",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "OE Mabin",
+           "fieldingName": "Mabin",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1348754.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2482/linescores/1/2/fow/10",
+          "wicketNumber": 10,
+          "wicketOver": 36.5,
+          "fowType": "out",
+          "runs": 127,
+          "runsScored": 50,
+          "ballsFaced": 105,
+          "athlete": {
+           "id": "440517",
+           "guid": "db4317ef-9071-d081-efbf-01260fde444b",
+           "uid": "s:200~a:440517",
+           "name": "Dane Cleaver",
+           "lastName": "Cleaver",
+           "shortName": "Cleaver",
+           "fullName": "Dane Cleaver",
+           "displayName": "Dane Cleaver",
+           "position": {
+            "abbreviation": "WBT"
+           },
+           "battingName": "D Cleaver",
+           "fieldingName": "Cleaver",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/440517.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "period": 3,
+        "source": {
+         "description": "Dougie",
+         "id": 1
+        },
+        "wickets": 0,
+        "runs": 0,
+        "overs": 83.1,
+        "isBatting": false,
+        "description": "all out",
+        "isCurrent": 1,
+        "target": 0,
+        "followOn": 0,
+        "statistics": {}
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "",
+        "displayValue": ""
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "2459",
+      "uid": "s:200~e:1552542~c:1552542~t:2459",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "score": "147 & 261 (83.1 ov)",
+      "team": {
+       "id": "2459",
+       "uid": "s:200~t:2459",
+       "location": "New Zealand",
+       "name": "Auckland",
+       "nickname": "Auckland",
+       "abbreviation": "AUCK",
+       "displayName": "Auckland",
+       "color": "#11088c",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/cricket/500/2459.png",
+         "rel": [
+          "full",
+          "default"
+         ]
+        }
+       ],
+       "links": [
+        {
+         "rel": [
+          "clubhouse",
+          "desktop"
+         ],
+         "href": "https://www.espn.in/cricket/team/_/id/2459/auckland",
+         "text": "Clubhouse"
+        }
+       ]
+      },
+      "linescores": [
+       {
+        "period": 1,
+        "source": {
+         "description": "Dougie",
+         "id": 1
+        },
+        "wickets": 10,
+        "runs": 147,
+        "overs": 47.4,
+        "isBatting": true,
+        "fours": 17,
+        "sixes": 1,
+        "score": "147",
+        "description": "all out",
+        "isCurrent": 0,
+        "target": 0,
+        "followOn": 0,
+        "statistics": {
+         "id": "0",
+         "name": "Total",
+         "abbreviation": "Total",
+         "categories": [
+          {
+           "name": "general",
+           "displayName": "General",
+           "shortDisplayName": "General",
+           "abbreviation": "gen",
+           "stats": [
+            {
+             "name": "ballLimit",
+             "displayName": "Ball Limit",
+             "shortDisplayName": "BL",
+             "description": "Ball Limit",
+             "abbreviation": "BL",
+             "type": "balllimit",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "balls",
+             "displayName": "Balls",
+             "shortDisplayName": "B",
+             "description": "Balls",
+             "abbreviation": "B",
+             "type": "balls",
+             "value": "286",
+             "displayValue": "286"
+            },
+            {
+             "name": "bpo",
+             "displayName": "Bpo",
+             "shortDisplayName": "B",
+             "description": "Bpo",
+             "abbreviation": "B",
+             "type": "bpo",
+             "value": "6",
+             "displayValue": "6"
+            },
+            {
+             "name": "byes",
+             "displayName": "Byes",
+             "shortDisplayName": "B",
+             "description": "Byes",
+             "abbreviation": "B",
+             "type": "byes",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "extras",
+             "displayName": "Extras",
+             "shortDisplayName": "E",
+             "description": "Extras",
+             "abbreviation": "E",
+             "type": "extras",
+             "value": "15",
+             "displayValue": "15"
+            },
+            {
+             "name": "lead",
+             "displayName": "Lead",
+             "shortDisplayName": "L",
+             "description": "Lead",
+             "abbreviation": "L",
+             "type": "lead",
+             "value": "147",
+             "displayValue": "147"
+            },
+            {
+             "name": "legbyes",
+             "displayName": "Legbyes",
+             "shortDisplayName": "L",
+             "description": "Legbyes",
+             "abbreviation": "L",
+             "type": "legbyes",
+             "value": "9",
+             "displayValue": "9"
+            },
+            {
+             "name": "liveCurrent",
+             "displayName": "Live Current",
+             "shortDisplayName": "LC",
+             "description": "Live Current",
+             "abbreviation": "LC",
+             "type": "livecurrent",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "minutes",
+             "displayName": "Minutes",
+             "shortDisplayName": "M",
+             "description": "Minutes",
+             "abbreviation": "M",
+             "type": "minutes",
+             "value": "226",
+             "displayValue": "226"
+            },
+            {
+             "name": "miscounted",
+             "displayName": "Miscounted",
+             "shortDisplayName": "M",
+             "description": "Miscounted",
+             "abbreviation": "M",
+             "type": "miscounted",
+             "value": "",
+             "displayValue": ""
+            },
+            {
+             "name": "noballs",
+             "displayName": "Noballs",
+             "shortDisplayName": "N",
+             "description": "Noballs",
+             "abbreviation": "N",
+             "type": "noballs",
+             "value": "4",
+             "displayValue": "4"
+            },
+            {
+             "name": "oldPenaltyOrBonus",
+             "displayName": "Old Penalty Or Bonus",
+             "shortDisplayName": "OPOB",
+             "description": "Old Penalty Or Bonus",
+             "abbreviation": "OPOB",
+             "type": "oldpenaltyorbonus",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "overLimit",
+             "displayName": "Over Limit",
+             "shortDisplayName": "OL",
+             "description": "Over Limit",
+             "abbreviation": "OL",
+             "type": "overlimit",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "overLimitRunRate",
+             "displayName": "Over Limit Run Rate",
+             "shortDisplayName": "OLRR",
+             "description": "Over Limit Run Rate",
+             "abbreviation": "OLRR",
+             "type": "overlimitrunrate",
+             "value": "",
+             "displayValue": ""
+            },
+            {
+             "name": "overSplitLimit",
+             "displayName": "Over Split Limit",
+             "shortDisplayName": "OSL",
+             "description": "Over Split Limit",
+             "abbreviation": "OSL",
+             "type": "oversplitlimit",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "overs",
+             "displayName": "Overs",
+             "shortDisplayName": "O",
+             "description": "Overs",
+             "abbreviation": "O",
+             "type": "overs",
+             "value": "47.4",
+             "displayValue": "47.4"
+            },
+            {
+             "name": "oversDocked",
+             "displayName": "Overs Docked",
+             "shortDisplayName": "OD",
+             "description": "Overs Docked",
+             "abbreviation": "OD",
+             "type": "oversdocked",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penalties",
+             "displayName": "Penalties",
+             "shortDisplayName": "P",
+             "description": "Penalties",
+             "abbreviation": "P",
+             "type": "penalties",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penaltiesFieldEnd",
+             "displayName": "Penalties Field End",
+             "shortDisplayName": "PFE",
+             "description": "Penalties Field End",
+             "abbreviation": "PFE",
+             "type": "penaltiesfieldend",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penaltiesFieldStart",
+             "displayName": "Penalties Field Start",
+             "shortDisplayName": "PFS",
+             "description": "Penalties Field Start",
+             "abbreviation": "PFS",
+             "type": "penaltiesfieldstart",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "recentOvers",
+             "displayName": "Recent Overs",
+             "shortDisplayName": "RO",
+             "description": "Recent Overs",
+             "abbreviation": "RO",
+             "type": "recentovers",
+             "value": "10",
+             "displayValue": "10"
+            },
+            {
+             "name": "remainingOvers",
+             "displayName": "Remaining Overs",
+             "shortDisplayName": "RO",
+             "description": "Remaining Overs",
+             "abbreviation": "RO",
+             "type": "remainingovers",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "runInRecentOvers",
+             "displayName": "Run In Recent Overs",
+             "shortDisplayName": "RIRO",
+             "description": "Run In Recent Overs",
+             "abbreviation": "RIRO",
+             "type": "runinrecentovers",
+             "value": "32",
+             "displayValue": "32"
+            },
+            {
+             "name": "runRate",
+             "displayName": "Run Rate",
+             "shortDisplayName": "RR",
+             "description": "Run Rate",
+             "abbreviation": "RR",
+             "type": "runrate",
+             "value": "3.08",
+             "displayValue": "3.08"
+            },
+            {
+             "name": "runRateInRecentOvers",
+             "displayName": "Run Rate In Recent Overs",
+             "shortDisplayName": "RRIRO",
+             "description": "Run Rate In Recent Overs",
+             "abbreviation": "RRIRO",
+             "type": "runrateinrecentovers",
+             "value": "3.2",
+             "displayValue": "3.2"
+            },
+            {
+             "name": "runs",
+             "displayName": "Runs",
+             "shortDisplayName": "R",
+             "description": "Runs",
+             "abbreviation": "R",
+             "type": "runs",
+             "value": "147",
+             "displayValue": "147"
+            },
+            {
+             "name": "target",
+             "displayName": "Target",
+             "shortDisplayName": "T",
+             "description": "Target",
+             "abbreviation": "T",
+             "type": "target",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedMinutes",
+             "displayName": "Targetachieved Minutes",
+             "shortDisplayName": "TM",
+             "description": "Targetachieved Minutes",
+             "abbreviation": "TM",
+             "type": "targetachievedminutes",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedOvers",
+             "displayName": "Targetachieved Overs",
+             "shortDisplayName": "TO",
+             "description": "Targetachieved Overs",
+             "abbreviation": "TO",
+             "type": "targetachievedovers",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "targetachievedRuns",
+             "displayName": "Targetachieved Runs",
+             "shortDisplayName": "TR",
+             "description": "Targetachieved Runs",
+             "abbreviation": "TR",
+             "type": "targetachievedruns",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedWickets",
+             "displayName": "Targetachieved Wickets",
+             "shortDisplayName": "TW",
+             "description": "Targetachieved Wickets",
+             "abbreviation": "TW",
+             "type": "targetachievedwickets",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "wicketInRecentOvers",
+             "displayName": "Wicket In Recent Overs",
+             "shortDisplayName": "WIRO",
+             "description": "Wicket In Recent Overs",
+             "abbreviation": "WIRO",
+             "type": "wicketinrecentovers",
+             "value": "3",
+             "displayValue": "3"
+            },
+            {
+             "name": "wickets",
+             "displayName": "Wickets",
+             "shortDisplayName": "W",
+             "description": "Wickets",
+             "abbreviation": "W",
+             "type": "wickets",
+             "value": "10",
+             "displayValue": "10"
+            },
+            {
+             "name": "wides",
+             "displayName": "Wides",
+             "shortDisplayName": "W",
+             "description": "Wides",
+             "abbreviation": "W",
+             "type": "wides",
+             "value": "2",
+             "displayValue": "2"
+            }
+           ]
+          }
+         ],
+         "overs": [
+          [
+           {
+            "number": "1",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "2",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "3",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "4",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "5",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "6",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "7",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "8",
+            "runs": "2",
+            "wicket": [
+             {
+              "ballsFaced": "19",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375081",
+               "shortText": "Toole to Solia, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "33/1",
+              "minutes": "33",
+              "number": 1,
+              "over": "7.1",
+              "runs": 8,
+              "shortText": "c Heaphy b Toole",
+              "sixes": 0,
+              "strikeRate": "42.1"
+             }
+            ]
+           },
+           {
+            "number": "9",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "10",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "11",
+            "runs": "6",
+            "wicket": []
+           },
+           {
+            "number": "12",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "13",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "14",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "15",
+            "runs": "10",
+            "wicket": []
+           },
+           {
+            "number": "16",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "42",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375129",
+               "shortText": "Gibson to Phillips, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "8",
+              "fow": "66/2",
+              "minutes": "71",
+              "number": 2,
+              "over": "15.1",
+              "runs": 33,
+              "shortText": "c Heaphy b Gibson",
+              "sixes": 0,
+              "strikeRate": "78.57"
+             }
+            ]
+           },
+           {
+            "number": "17",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "35",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375139",
+               "shortText": "Mabin to Watson, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "2",
+              "fow": "66/3",
+              "minutes": "46",
+              "number": 3,
+              "over": "16.5",
+              "runs": 16,
+              "shortText": "c Gibson b Mabin",
+              "sixes": 0,
+              "strikeRate": "45.71"
+             }
+            ]
+           },
+           {
+            "number": "18",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "19",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "20",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "21",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "22",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "23",
+            "runs": "1",
+            "wicket": [
+             {
+              "ballsFaced": "23",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375175",
+               "shortText": "Mabin to O'Dowd, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "1",
+              "fow": "86/4",
+              "minutes": "34",
+              "number": 4,
+              "over": "22.4",
+              "runs": 8,
+              "shortText": "c Bettelheim b Mabin",
+              "sixes": 0,
+              "strikeRate": "34.78"
+             }
+            ]
+           },
+           {
+            "number": "24",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "25",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "26",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "27",
+            "runs": "10",
+            "wicket": []
+           },
+           {
+            "number": "28",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "29",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "30",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "31",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "32",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "33",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "34",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "35",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "36",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "37",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "46",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375263",
+               "shortText": "Mabin to Fletcher, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "130/5",
+              "minutes": "63",
+              "number": 5,
+              "over": "36.4",
+              "runs": 4,
+              "shortText": "c &dagger;Cleaver b Mabin",
+              "sixes": 0,
+              "strikeRate": "8.69"
+             },
+             {
+              "ballsFaced": "1",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375264",
+               "shortText": "Mabin to Keene, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "130/6",
+              "minutes": "1",
+              "number": 6,
+              "over": "36.5",
+              "runs": 0,
+              "shortText": "c &dagger;Cleaver b Mabin",
+              "sixes": 0,
+              "strikeRate": "0"
+             }
+            ]
+           },
+           {
+            "number": "38",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "39",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "40",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "41",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "42",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "43",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "44",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "78",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375307",
+               "shortText": "Gibson to Stackpole, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "5",
+              "fow": "141/7",
+              "minutes": "126",
+              "number": 7,
+              "over": "43.5",
+              "runs": 52,
+              "shortText": "c &dagger;Cleaver b Gibson",
+              "sixes": "1",
+              "strikeRate": "66.66"
+             }
+            ]
+           },
+           {
+            "number": "45",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "46",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "34",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375320",
+               "shortText": "Gibson to Harrison, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "1",
+              "fow": "144/8",
+              "minutes": "44",
+              "number": 8,
+              "over": "46.0",
+              "runs": 8,
+              "shortText": "c Schmulian b Gibson",
+              "sixes": 0,
+              "strikeRate": "23.52"
+             }
+            ]
+           },
+           {
+            "number": "47",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "4",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375322",
+               "shortText": "Mabin to Sandhu, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "144/9",
+              "minutes": "12",
+              "number": 9,
+              "over": "46.2",
+              "runs": 0,
+              "shortText": "c Gibson b Mabin",
+              "sixes": 0,
+              "strikeRate": "0"
+             }
+            ]
+           },
+           {
+            "number": "48",
+            "runs": "3",
+            "wicket": [
+             {
+              "ballsFaced": "7",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375330",
+               "shortText": "Gibson to Samrath Singh, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "147/10",
+              "minutes": "6",
+              "number": 10,
+              "over": "47.4",
+              "runs": 0,
+              "shortText": "c &dagger;Cleaver b Gibson",
+              "sixes": 0,
+              "strikeRate": "0"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        "partnerships": [
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/1",
+          "wicketNumber": 1,
+          "wicketName": "1st",
+          "fowType": "out",
+          "overs": 7.1,
+          "runs": 33,
+          "runRate": 4.6,
+          "start": {
+           "overs": "0",
+           "runs": "0",
+           "wickets": "0"
+          },
+          "end": {
+           "overs": "7.1",
+           "runs": 33,
+           "wickets": 1
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/2",
+          "wicketNumber": 2,
+          "wicketName": "2nd",
+          "fowType": "out",
+          "overs": 8,
+          "runs": 33,
+          "runRate": 4.12,
+          "start": {
+           "overs": "7.1",
+           "runs": 33,
+           "wickets": 1
+          },
+          "end": {
+           "overs": "15.1",
+           "runs": 66,
+           "wickets": 2
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/3",
+          "wicketNumber": 3,
+          "wicketName": "3rd",
+          "fowType": "out",
+          "overs": 1.4,
+          "runs": 0,
+          "runRate": 0,
+          "start": {
+           "overs": "15.1",
+           "runs": 66,
+           "wickets": 2
+          },
+          "end": {
+           "overs": "16.5",
+           "runs": 66,
+           "wickets": 3
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/4",
+          "wicketNumber": 4,
+          "wicketName": "4th",
+          "fowType": "out",
+          "overs": 5.5,
+          "runs": 20,
+          "runRate": 3.42,
+          "start": {
+           "overs": "16.5",
+           "runs": 66,
+           "wickets": 3
+          },
+          "end": {
+           "overs": "22.4",
+           "runs": 86,
+           "wickets": 4
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/5",
+          "wicketNumber": 5,
+          "wicketName": "5th",
+          "fowType": "out",
+          "overs": 14,
+          "runs": 44,
+          "runRate": 3.14,
+          "start": {
+           "overs": "22.4",
+           "runs": 86,
+           "wickets": 4
+          },
+          "end": {
+           "overs": "36.4",
+           "runs": 130,
+           "wickets": 5
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/6",
+          "wicketNumber": 6,
+          "wicketName": "6th",
+          "fowType": "out",
+          "overs": 0.1,
+          "runs": 0,
+          "runRate": 0,
+          "start": {
+           "overs": "36.4",
+           "runs": 130,
+           "wickets": 5
+          },
+          "end": {
+           "overs": "36.5",
+           "runs": 130,
+           "wickets": 6
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/7",
+          "wicketNumber": 7,
+          "wicketName": "7th",
+          "fowType": "out",
+          "overs": 7,
+          "runs": 11,
+          "runRate": 1.57,
+          "start": {
+           "overs": "36.5",
+           "runs": 130,
+           "wickets": 6
+          },
+          "end": {
+           "overs": "43.5",
+           "runs": 141,
+           "wickets": 7
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/8",
+          "wicketNumber": 8,
+          "wicketName": "8th",
+          "fowType": "out",
+          "overs": 2.1,
+          "runs": 3,
+          "runRate": 1.38,
+          "start": {
+           "overs": "43.5",
+           "runs": 141,
+           "wickets": 7
+          },
+          "end": {
+           "overs": "45.6",
+           "runs": 144,
+           "wickets": 8
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/9",
+          "wicketNumber": 9,
+          "wicketName": "9th",
+          "fowType": "out",
+          "overs": 0.2,
+          "runs": 0,
+          "runRate": 0,
+          "start": {
+           "overs": "45.6",
+           "runs": 144,
+           "wickets": 8
+          },
+          "end": {
+           "overs": "46.2",
+           "runs": 144,
+           "wickets": 9
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/partnerships/10",
+          "wicketNumber": 10,
+          "wicketName": "10th",
+          "fowType": "out",
+          "overs": 1.2,
+          "runs": 3,
+          "runRate": 2.25,
+          "start": {
+           "overs": "46.2",
+           "runs": 144,
+           "wickets": 9
+          },
+          "end": {
+           "overs": "47.4",
+           "runs": 147,
+           "wickets": 10
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         }
+        ],
+        "fow": [
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/1",
+          "wicketNumber": 1,
+          "wicketOver": 7.1,
+          "fowType": "out",
+          "runs": 33,
+          "runsScored": 8,
+          "ballsFaced": 19,
+          "athlete": {
+           "id": "707109",
+           "guid": "876ffea3-e552-6b48-ac86-35c665804280",
+           "uid": "s:200~a:707109",
+           "name": "Sean Solia",
+           "lastName": "Solia",
+           "shortName": "Solia",
+           "fullName": "Sean Solia",
+           "displayName": "Sean Solia",
+           "position": {
+            "abbreviation": "AR"
+           },
+           "battingName": "SM Solia",
+           "fieldingName": "Solia",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/707109.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/2",
+          "wicketNumber": 2,
+          "wicketOver": 15.1,
+          "fowType": "out",
+          "runs": 66,
+          "runsScored": 33,
+          "ballsFaced": 42,
+          "athlete": {
+           "id": "902447",
+           "guid": "f0796dfc-13fc-754d-9fa6-5e5e954339db",
+           "uid": "s:200~a:902447",
+           "name": "Dale Phillips",
+           "lastName": "Phillips",
+           "shortName": "Phillips",
+           "fullName": "Dale Nathan Phillips",
+           "displayName": "Dale Phillips",
+           "position": {
+            "abbreviation": "MBT"
+           },
+           "battingName": "DN Phillips",
+           "fieldingName": "Phillips",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/902447.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/3",
+          "wicketNumber": 3,
+          "wicketOver": 16.5,
+          "fowType": "out",
+          "runs": 66,
+          "runsScored": 16,
+          "ballsFaced": 35,
+          "athlete": {
+           "id": "1412751",
+           "guid": "",
+           "uid": "s:200~a:1412751",
+           "name": "Luke Watson",
+           "lastName": "Watson",
+           "shortName": "Watson",
+           "fullName": "Luke Douglas Watson",
+           "displayName": "Luke Watson",
+           "position": {
+            "abbreviation": "BL"
+           },
+           "battingName": "LD Watson",
+           "fieldingName": "Watson",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1412751.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/4",
+          "wicketNumber": 4,
+          "wicketOver": 22.4,
+          "fowType": "out",
+          "runs": 86,
+          "runsScored": 8,
+          "ballsFaced": 23,
+          "athlete": {
+           "id": "643197",
+           "guid": "0588e87a-1b83-f711-dc51-af9761e7ff97",
+           "uid": "s:200~a:643197",
+           "name": "Max O'Dowd",
+           "lastName": "O'Dowd",
+           "shortName": "O'Dowd",
+           "fullName": "Maxwell Patrick O'Dowd",
+           "displayName": "Max O'Dowd",
+           "position": {
+            "abbreviation": "OBT"
+           },
+           "battingName": "MP O'Dowd",
+           "fieldingName": "O'Dowd",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/full/643197.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/643197.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/5",
+          "wicketNumber": 5,
+          "wicketOver": 36.4,
+          "fowType": "out",
+          "runs": 130,
+          "runsScored": 4,
+          "ballsFaced": 46,
+          "athlete": {
+           "id": "547764",
+           "guid": "e8d1929d-c7b7-1d9e-6b11-ae3136713ae5",
+           "uid": "s:200~a:547764",
+           "name": "Cam Fletcher",
+           "lastName": "Fletcher",
+           "shortName": "Fletcher",
+           "fullName": "Cameron Dean Fletcher",
+           "displayName": "Cam Fletcher",
+           "position": {
+            "abbreviation": "WBT"
+           },
+           "battingName": "CD Fletcher",
+           "fieldingName": "Fletcher",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/547764.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/6",
+          "wicketNumber": 6,
+          "wicketOver": 36.5,
+          "fowType": "out",
+          "runs": 130,
+          "runsScored": 0,
+          "ballsFaced": 1,
+          "athlete": {
+           "id": "1211816",
+           "guid": "e0090250-ae17-33b6-944a-e598bcd6f5e9",
+           "uid": "s:200~a:1211816",
+           "name": "Simon Keene",
+           "lastName": "Keene",
+           "shortName": "Keene",
+           "fullName": "Simon Keene",
+           "displayName": "Simon Keene",
+           "position": {
+            "abbreviation": "AR"
+           },
+           "battingName": "S Keene",
+           "fieldingName": "Keene",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1211816.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/7",
+          "wicketNumber": 7,
+          "wicketOver": 43.5,
+          "fowType": "out",
+          "runs": 141,
+          "runsScored": 52,
+          "ballsFaced": 78,
+          "athlete": {
+           "id": "1412746",
+           "guid": "fa1fc622-5040-3896-9dad-46accbe14fe3",
+           "uid": "s:200~a:1412746",
+           "name": "Lachlan Stackpole",
+           "lastName": "Stackpole",
+           "shortName": "Stackpole",
+           "fullName": "Lachlan N Stackpole",
+           "displayName": "Lachlan Stackpole",
+           "position": {
+            "abbreviation": "BT"
+           },
+           "battingName": "LN Stackpole",
+           "fieldingName": "Stackpole",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1412746.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/8",
+          "wicketNumber": 8,
+          "wicketOver": 45.6,
+          "fowType": "out",
+          "runs": 144,
+          "runsScored": 8,
+          "ballsFaced": 34,
+          "athlete": {
+           "id": "1214273",
+           "guid": "6502bbd8-d6ae-3c40-a9ad-df050264f065",
+           "uid": "s:200~a:1214273",
+           "name": "Ryan Harrison",
+           "lastName": "Harrison",
+           "shortName": "Harrison",
+           "fullName": "Ryan David Harrison",
+           "displayName": "Ryan Harrison",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "RD Harrison",
+           "fieldingName": "Harrison",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1214273.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/9",
+          "wicketNumber": 9,
+          "wicketOver": 46.2,
+          "fowType": "out",
+          "runs": 144,
+          "runsScored": 0,
+          "ballsFaced": 4,
+          "athlete": {
+           "id": "1510444",
+           "guid": "9194388e-e1c2-386b-8741-ccdceecc4132",
+           "uid": "s:200~a:1510444",
+           "name": "Jaskaran Sandhu",
+           "lastName": "Sandhu",
+           "shortName": "Sandhu",
+           "fullName": "Jaskaran Sandhu",
+           "displayName": "Jaskaran Sandhu",
+           "position": {
+            "abbreviation": "AR"
+           },
+           "battingName": "J Sandhu",
+           "fieldingName": "Sandhu",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1510444.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/1/fow/10",
+          "wicketNumber": 10,
+          "wicketOver": 47.4,
+          "fowType": "out",
+          "runs": 147,
+          "runsScored": 0,
+          "ballsFaced": 7,
+          "athlete": {
+           "id": "1412655",
+           "guid": "",
+           "uid": "s:200~a:1412655",
+           "name": "Samrath Singh",
+           "lastName": "Singh",
+           "shortName": "",
+           "fullName": "Samrath Singh",
+           "displayName": "Samrath Singh",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "Samrath Singh",
+           "fieldingName": "Samrath Singh",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1412655.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "period": 2,
+        "source": {
+         "description": "Dougie",
+         "id": 1
+        },
+        "wickets": 0,
+        "runs": 0,
+        "overs": 36.5,
+        "isBatting": false,
+        "description": "all out",
+        "isCurrent": 0,
+        "target": 0,
+        "followOn": 0,
+        "statistics": {}
+       },
+       {
+        "period": 3,
+        "source": {
+         "description": "Dougie",
+         "id": 1
+        },
+        "wickets": 10,
+        "runs": 261,
+        "overs": 83.1,
+        "isBatting": true,
+        "fours": 30,
+        "sixes": 1,
+        "score": "261 (83.1 ov)",
+        "description": "all out",
+        "isCurrent": 1,
+        "target": 0,
+        "followOn": 0,
+        "statistics": {
+         "id": "0",
+         "name": "Total",
+         "abbreviation": "Total",
+         "categories": [
+          {
+           "name": "general",
+           "displayName": "General",
+           "shortDisplayName": "General",
+           "abbreviation": "gen",
+           "stats": [
+            {
+             "name": "ballLimit",
+             "displayName": "Ball Limit",
+             "shortDisplayName": "BL",
+             "description": "Ball Limit",
+             "abbreviation": "BL",
+             "type": "balllimit",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "balls",
+             "displayName": "Balls",
+             "shortDisplayName": "B",
+             "description": "Balls",
+             "abbreviation": "B",
+             "type": "balls",
+             "value": "499",
+             "displayValue": "499"
+            },
+            {
+             "name": "bpo",
+             "displayName": "Bpo",
+             "shortDisplayName": "B",
+             "description": "Bpo",
+             "abbreviation": "B",
+             "type": "bpo",
+             "value": "6",
+             "displayValue": "6"
+            },
+            {
+             "name": "byes",
+             "displayName": "Byes",
+             "shortDisplayName": "B",
+             "description": "Byes",
+             "abbreviation": "B",
+             "type": "byes",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "extras",
+             "displayName": "Extras",
+             "shortDisplayName": "E",
+             "description": "Extras",
+             "abbreviation": "E",
+             "type": "extras",
+             "value": "13",
+             "displayValue": "13"
+            },
+            {
+             "name": "lead",
+             "displayName": "Lead",
+             "shortDisplayName": "L",
+             "description": "Lead",
+             "abbreviation": "L",
+             "type": "lead",
+             "value": "281",
+             "displayValue": "281"
+            },
+            {
+             "name": "legbyes",
+             "displayName": "Legbyes",
+             "shortDisplayName": "L",
+             "description": "Legbyes",
+             "abbreviation": "L",
+             "type": "legbyes",
+             "value": "6",
+             "displayValue": "6"
+            },
+            {
+             "name": "liveCurrent",
+             "displayName": "Live Current",
+             "shortDisplayName": "LC",
+             "description": "Live Current",
+             "abbreviation": "LC",
+             "type": "livecurrent",
+             "value": "1",
+             "displayValue": "1"
+            },
+            {
+             "name": "minutes",
+             "displayName": "Minutes",
+             "shortDisplayName": "M",
+             "description": "Minutes",
+             "abbreviation": "M",
+             "type": "minutes",
+             "value": "380",
+             "displayValue": "380"
+            },
+            {
+             "name": "miscounted",
+             "displayName": "Miscounted",
+             "shortDisplayName": "M",
+             "description": "Miscounted",
+             "abbreviation": "M",
+             "type": "miscounted",
+             "value": "",
+             "displayValue": ""
+            },
+            {
+             "name": "noballs",
+             "displayName": "Noballs",
+             "shortDisplayName": "N",
+             "description": "Noballs",
+             "abbreviation": "N",
+             "type": "noballs",
+             "value": "4",
+             "displayValue": "4"
+            },
+            {
+             "name": "oldPenaltyOrBonus",
+             "displayName": "Old Penalty Or Bonus",
+             "shortDisplayName": "OPOB",
+             "description": "Old Penalty Or Bonus",
+             "abbreviation": "OPOB",
+             "type": "oldpenaltyorbonus",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "overLimit",
+             "displayName": "Over Limit",
+             "shortDisplayName": "OL",
+             "description": "Over Limit",
+             "abbreviation": "OL",
+             "type": "overlimit",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "overLimitRunRate",
+             "displayName": "Over Limit Run Rate",
+             "shortDisplayName": "OLRR",
+             "description": "Over Limit Run Rate",
+             "abbreviation": "OLRR",
+             "type": "overlimitrunrate",
+             "value": "",
+             "displayValue": ""
+            },
+            {
+             "name": "overSplitLimit",
+             "displayName": "Over Split Limit",
+             "shortDisplayName": "OSL",
+             "description": "Over Split Limit",
+             "abbreviation": "OSL",
+             "type": "oversplitlimit",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "overs",
+             "displayName": "Overs",
+             "shortDisplayName": "O",
+             "description": "Overs",
+             "abbreviation": "O",
+             "type": "overs",
+             "value": "83.1",
+             "displayValue": "83.1"
+            },
+            {
+             "name": "oversDocked",
+             "displayName": "Overs Docked",
+             "shortDisplayName": "OD",
+             "description": "Overs Docked",
+             "abbreviation": "OD",
+             "type": "oversdocked",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penalties",
+             "displayName": "Penalties",
+             "shortDisplayName": "P",
+             "description": "Penalties",
+             "abbreviation": "P",
+             "type": "penalties",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penaltiesFieldEnd",
+             "displayName": "Penalties Field End",
+             "shortDisplayName": "PFE",
+             "description": "Penalties Field End",
+             "abbreviation": "PFE",
+             "type": "penaltiesfieldend",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "penaltiesFieldStart",
+             "displayName": "Penalties Field Start",
+             "shortDisplayName": "PFS",
+             "description": "Penalties Field Start",
+             "abbreviation": "PFS",
+             "type": "penaltiesfieldstart",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "recentOvers",
+             "displayName": "Recent Overs",
+             "shortDisplayName": "RO",
+             "description": "Recent Overs",
+             "abbreviation": "RO",
+             "type": "recentovers",
+             "value": "10",
+             "displayValue": "10"
+            },
+            {
+             "name": "remainingOvers",
+             "displayName": "Remaining Overs",
+             "shortDisplayName": "RO",
+             "description": "Remaining Overs",
+             "abbreviation": "RO",
+             "type": "remainingovers",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "runInRecentOvers",
+             "displayName": "Run In Recent Overs",
+             "shortDisplayName": "RIRO",
+             "description": "Run In Recent Overs",
+             "abbreviation": "RIRO",
+             "type": "runinrecentovers",
+             "value": "32",
+             "displayValue": "32"
+            },
+            {
+             "name": "runRate",
+             "displayName": "Run Rate",
+             "shortDisplayName": "RR",
+             "description": "Run Rate",
+             "abbreviation": "RR",
+             "type": "runrate",
+             "value": "3.13",
+             "displayValue": "3.13"
+            },
+            {
+             "name": "runRateInRecentOvers",
+             "displayName": "Run Rate In Recent Overs",
+             "shortDisplayName": "RRIRO",
+             "description": "Run Rate In Recent Overs",
+             "abbreviation": "RRIRO",
+             "type": "runrateinrecentovers",
+             "value": "3.2",
+             "displayValue": "3.2"
+            },
+            {
+             "name": "runs",
+             "displayName": "Runs",
+             "shortDisplayName": "R",
+             "description": "Runs",
+             "abbreviation": "R",
+             "type": "runs",
+             "value": "261",
+             "displayValue": "261"
+            },
+            {
+             "name": "target",
+             "displayName": "Target",
+             "shortDisplayName": "T",
+             "description": "Target",
+             "abbreviation": "T",
+             "type": "target",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedMinutes",
+             "displayName": "Targetachieved Minutes",
+             "shortDisplayName": "TM",
+             "description": "Targetachieved Minutes",
+             "abbreviation": "TM",
+             "type": "targetachievedminutes",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedOvers",
+             "displayName": "Targetachieved Overs",
+             "shortDisplayName": "TO",
+             "description": "Targetachieved Overs",
+             "abbreviation": "TO",
+             "type": "targetachievedovers",
+             "value": "0.0",
+             "displayValue": "0.0"
+            },
+            {
+             "name": "targetachievedRuns",
+             "displayName": "Targetachieved Runs",
+             "shortDisplayName": "TR",
+             "description": "Targetachieved Runs",
+             "abbreviation": "TR",
+             "type": "targetachievedruns",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "targetachievedWickets",
+             "displayName": "Targetachieved Wickets",
+             "shortDisplayName": "TW",
+             "description": "Targetachieved Wickets",
+             "abbreviation": "TW",
+             "type": "targetachievedwickets",
+             "value": "0",
+             "displayValue": "0"
+            },
+            {
+             "name": "wicketInRecentOvers",
+             "displayName": "Wicket In Recent Overs",
+             "shortDisplayName": "WIRO",
+             "description": "Wicket In Recent Overs",
+             "abbreviation": "WIRO",
+             "type": "wicketinrecentovers",
+             "value": "3",
+             "displayValue": "3"
+            },
+            {
+             "name": "wickets",
+             "displayName": "Wickets",
+             "shortDisplayName": "W",
+             "description": "Wickets",
+             "abbreviation": "W",
+             "type": "wickets",
+             "value": "10",
+             "displayValue": "10"
+            },
+            {
+             "name": "wides",
+             "displayName": "Wides",
+             "shortDisplayName": "W",
+             "description": "Wides",
+             "abbreviation": "W",
+             "type": "wides",
+             "value": "3",
+             "displayValue": "3"
+            }
+           ]
+          }
+         ],
+         "overs": [
+          [
+           {
+            "number": "1",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "2",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "3",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "4",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "5",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "6",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "7",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "8",
+            "runs": "2",
+            "wicket": [
+             {
+              "ballsFaced": "19",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375081",
+               "shortText": "Toole to Solia, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "33/1",
+              "minutes": "33",
+              "number": 1,
+              "over": "7.1",
+              "runs": 8,
+              "shortText": "c Heaphy b Toole",
+              "sixes": 0,
+              "strikeRate": "42.1"
+             }
+            ]
+           },
+           {
+            "number": "9",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "10",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "11",
+            "runs": "6",
+            "wicket": []
+           },
+           {
+            "number": "12",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "13",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "14",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "15",
+            "runs": "10",
+            "wicket": []
+           },
+           {
+            "number": "16",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "42",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375129",
+               "shortText": "Gibson to Phillips, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "8",
+              "fow": "66/2",
+              "minutes": "71",
+              "number": 2,
+              "over": "15.1",
+              "runs": 33,
+              "shortText": "c Heaphy b Gibson",
+              "sixes": 0,
+              "strikeRate": "78.57"
+             }
+            ]
+           },
+           {
+            "number": "17",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "35",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375139",
+               "shortText": "Mabin to Watson, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "2",
+              "fow": "66/3",
+              "minutes": "46",
+              "number": 3,
+              "over": "16.5",
+              "runs": 16,
+              "shortText": "c Gibson b Mabin",
+              "sixes": 0,
+              "strikeRate": "45.71"
+             }
+            ]
+           },
+           {
+            "number": "18",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "19",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "20",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "21",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "22",
+            "runs": "8",
+            "wicket": []
+           },
+           {
+            "number": "23",
+            "runs": "1",
+            "wicket": [
+             {
+              "ballsFaced": "23",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375175",
+               "shortText": "Mabin to O'Dowd, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "1",
+              "fow": "86/4",
+              "minutes": "34",
+              "number": 4,
+              "over": "22.4",
+              "runs": 8,
+              "shortText": "c Bettelheim b Mabin",
+              "sixes": 0,
+              "strikeRate": "34.78"
+             }
+            ]
+           },
+           {
+            "number": "24",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "25",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "26",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "27",
+            "runs": "10",
+            "wicket": []
+           },
+           {
+            "number": "28",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "29",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "30",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "31",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "32",
+            "runs": "2",
+            "wicket": []
+           },
+           {
+            "number": "33",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "34",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "35",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "36",
+            "runs": "4",
+            "wicket": []
+           },
+           {
+            "number": "37",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "46",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375263",
+               "shortText": "Mabin to Fletcher, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "130/5",
+              "minutes": "63",
+              "number": 5,
+              "over": "36.4",
+              "runs": 4,
+              "shortText": "c &dagger;Cleaver b Mabin",
+              "sixes": 0,
+              "strikeRate": "8.69"
+             },
+             {
+              "ballsFaced": "1",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375264",
+               "shortText": "Mabin to Keene, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "130/6",
+              "minutes": "1",
+              "number": 6,
+              "over": "36.5",
+              "runs": 0,
+              "shortText": "c &dagger;Cleaver b Mabin",
+              "sixes": 0,
+              "strikeRate": "0"
+             }
+            ]
+           },
+           {
+            "number": "38",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "39",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "40",
+            "runs": "1",
+            "wicket": []
+           },
+           {
+            "number": "41",
+            "runs": "0",
+            "wicket": []
+           },
+           {
+            "number": "42",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "43",
+            "runs": "5",
+            "wicket": []
+           },
+           {
+            "number": "44",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "78",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375307",
+               "shortText": "Gibson to Stackpole, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "5",
+              "fow": "141/7",
+              "minutes": "126",
+              "number": 7,
+              "over": "43.5",
+              "runs": 52,
+              "shortText": "c &dagger;Cleaver b Gibson",
+              "sixes": "1",
+              "strikeRate": "66.66"
+             }
+            ]
+           },
+           {
+            "number": "45",
+            "runs": "3",
+            "wicket": []
+           },
+           {
+            "number": "46",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "34",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375320",
+               "shortText": "Gibson to Harrison, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": "1",
+              "fow": "144/8",
+              "minutes": "44",
+              "number": 8,
+              "over": "46.0",
+              "runs": 8,
+              "shortText": "c Schmulian b Gibson",
+              "sixes": 0,
+              "strikeRate": "23.52"
+             }
+            ]
+           },
+           {
+            "number": "47",
+            "runs": "0",
+            "wicket": [
+             {
+              "ballsFaced": "4",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375322",
+               "shortText": "Mabin to Sandhu, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "144/9",
+              "minutes": "12",
+              "number": 9,
+              "over": "46.2",
+              "runs": 0,
+              "shortText": "c Gibson b Mabin",
+              "sixes": 0,
+              "strikeRate": "0"
+             }
+            ]
+           },
+           {
+            "number": "48",
+            "runs": "3",
+            "wicket": [
+             {
+              "ballsFaced": "7",
+              "details": {
+               "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/details/55375330",
+               "shortText": "Gibson to Samrath Singh, OUT",
+               "text": ""
+              },
+              "dismissalCard": "c",
+              "fours": 0,
+              "fow": "147/10",
+              "minutes": "6",
+              "number": 10,
+              "over": "47.4",
+              "runs": 0,
+              "shortText": "c &dagger;Cleaver b Gibson",
+              "sixes": 0,
+              "strikeRate": "0"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        "partnerships": [
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/1",
+          "wicketNumber": 1,
+          "wicketName": "1st",
+          "fowType": "out",
+          "overs": 2.4,
+          "runs": 0,
+          "runRate": 0,
+          "start": {
+           "overs": "0",
+           "runs": "0",
+           "wickets": "0"
+          },
+          "end": {
+           "overs": "2.4",
+           "runs": "0",
+           "wickets": 1
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/2",
+          "wicketNumber": 2,
+          "wicketName": "2nd",
+          "fowType": "out",
+          "overs": 7,
+          "runs": 23,
+          "runRate": 3.28,
+          "start": {
+           "overs": "2.4",
+           "runs": "0",
+           "wickets": 1
+          },
+          "end": {
+           "overs": "9.4",
+           "runs": 23,
+           "wickets": 2
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/3",
+          "wicketNumber": 3,
+          "wicketName": "3rd",
+          "fowType": "out",
+          "overs": 7.1,
+          "runs": 27,
+          "runRate": 3.76,
+          "start": {
+           "overs": "9.4",
+           "runs": 23,
+           "wickets": 2
+          },
+          "end": {
+           "overs": "16.5",
+           "runs": 50,
+           "wickets": 3
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/4",
+          "wicketNumber": 4,
+          "wicketName": "4th",
+          "fowType": "out",
+          "overs": 10.1,
+          "runs": 43,
+          "runRate": 4.22,
+          "start": {
+           "overs": "16.5",
+           "runs": 50,
+           "wickets": 3
+          },
+          "end": {
+           "overs": "26.6",
+           "runs": 93,
+           "wickets": 4
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/5",
+          "wicketNumber": 5,
+          "wicketName": "5th",
+          "fowType": "out",
+          "overs": 9.5,
+          "runs": 19,
+          "runRate": 1.93,
+          "start": {
+           "overs": "26.6",
+           "runs": 93,
+           "wickets": 4
+          },
+          "end": {
+           "overs": "36.5",
+           "runs": 112,
+           "wickets": 5
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/6",
+          "wicketNumber": 6,
+          "wicketName": "6th",
+          "fowType": "out",
+          "overs": 2,
+          "runs": 5,
+          "runRate": 2.5,
+          "start": {
+           "overs": "36.5",
+           "runs": 112,
+           "wickets": 5
+          },
+          "end": {
+           "overs": "38.5",
+           "runs": 117,
+           "wickets": 6
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/7",
+          "wicketNumber": 7,
+          "wicketName": "7th",
+          "fowType": "out",
+          "overs": 15,
+          "runs": 42,
+          "runRate": 2.8,
+          "start": {
+           "overs": "38.5",
+           "runs": 117,
+           "wickets": 6
+          },
+          "end": {
+           "overs": "53.5",
+           "runs": 159,
+           "wickets": 7
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/8",
+          "wicketNumber": 8,
+          "wicketName": "8th",
+          "fowType": "out",
+          "overs": 19.5,
+          "runs": 71,
+          "runRate": 3.57,
+          "start": {
+           "overs": "53.5",
+           "runs": 159,
+           "wickets": 7
+          },
+          "end": {
+           "overs": "73.4",
+           "runs": 230,
+           "wickets": 8
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/9",
+          "wicketNumber": 9,
+          "wicketName": "9th",
+          "fowType": "out",
+          "overs": 4.2,
+          "runs": 8,
+          "runRate": 1.84,
+          "start": {
+           "overs": "73.4",
+           "runs": 230,
+           "wickets": 8
+          },
+          "end": {
+           "overs": "77.6",
+           "runs": 238,
+           "wickets": 9
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/partnerships/10",
+          "wicketNumber": 10,
+          "wicketName": "10th",
+          "fowType": "out",
+          "overs": 5.1,
+          "runs": 23,
+          "runRate": 4.45,
+          "start": {
+           "overs": "77.6",
+           "runs": 238,
+           "wickets": 9
+          },
+          "end": {
+           "overs": "83.1",
+           "runs": 261,
+           "wickets": 10
+          },
+          "batsmen": [
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           },
+           {
+            "athlete": {},
+            "balls": "0",
+            "runs": "0"
+           }
+          ]
+         }
+        ],
+        "fow": [
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/1",
+          "wicketNumber": 1,
+          "wicketOver": 2.4,
+          "fowType": "out",
+          "runs": 0,
+          "runsScored": 0,
+          "ballsFaced": 10,
+          "athlete": {
+           "id": "1412655",
+           "guid": "",
+           "uid": "s:200~a:1412655",
+           "name": "Samrath Singh",
+           "lastName": "Singh",
+           "shortName": "",
+           "fullName": "Samrath Singh",
+           "displayName": "Samrath Singh",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "Samrath Singh",
+           "fieldingName": "Samrath Singh",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1412655.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/2",
+          "wicketNumber": 2,
+          "wicketOver": 9.4,
+          "fowType": "out",
+          "runs": 23,
+          "runsScored": 13,
+          "ballsFaced": 23,
+          "athlete": {
+           "id": "902447",
+           "guid": "f0796dfc-13fc-754d-9fa6-5e5e954339db",
+           "uid": "s:200~a:902447",
+           "name": "Dale Phillips",
+           "lastName": "Phillips",
+           "shortName": "Phillips",
+           "fullName": "Dale Nathan Phillips",
+           "displayName": "Dale Phillips",
+           "position": {
+            "abbreviation": "MBT"
+           },
+           "battingName": "DN Phillips",
+           "fieldingName": "Phillips",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/902447.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/3",
+          "wicketNumber": 3,
+          "wicketOver": 16.5,
+          "fowType": "out",
+          "runs": 50,
+          "runsScored": 22,
+          "ballsFaced": 49,
+          "athlete": {
+           "id": "707109",
+           "guid": "876ffea3-e552-6b48-ac86-35c665804280",
+           "uid": "s:200~a:707109",
+           "name": "Sean Solia",
+           "lastName": "Solia",
+           "shortName": "Solia",
+           "fullName": "Sean Solia",
+           "displayName": "Sean Solia",
+           "position": {
+            "abbreviation": "AR"
+           },
+           "battingName": "SM Solia",
+           "fieldingName": "Solia",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/707109.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/4",
+          "wicketNumber": 4,
+          "wicketOver": 26.6,
+          "fowType": "out",
+          "runs": 93,
+          "runsScored": 40,
+          "ballsFaced": 56,
+          "athlete": {
+           "id": "1412751",
+           "guid": "",
+           "uid": "s:200~a:1412751",
+           "name": "Luke Watson",
+           "lastName": "Watson",
+           "shortName": "Watson",
+           "fullName": "Luke Douglas Watson",
+           "displayName": "Luke Watson",
+           "position": {
+            "abbreviation": "BL"
+           },
+           "battingName": "LD Watson",
+           "fieldingName": "Watson",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1412751.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/5",
+          "wicketNumber": 5,
+          "wicketOver": 36.5,
+          "fowType": "out",
+          "runs": 112,
+          "runsScored": 10,
+          "ballsFaced": 28,
+          "athlete": {
+           "id": "1412746",
+           "guid": "fa1fc622-5040-3896-9dad-46accbe14fe3",
+           "uid": "s:200~a:1412746",
+           "name": "Lachlan Stackpole",
+           "lastName": "Stackpole",
+           "shortName": "Stackpole",
+           "fullName": "Lachlan N Stackpole",
+           "displayName": "Lachlan Stackpole",
+           "position": {
+            "abbreviation": "BT"
+           },
+           "battingName": "LN Stackpole",
+           "fieldingName": "Stackpole",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1412746.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/6",
+          "wicketNumber": 6,
+          "wicketOver": 38.5,
+          "fowType": "out",
+          "runs": 117,
+          "runsScored": 27,
+          "ballsFaced": 67,
+          "athlete": {
+           "id": "643197",
+           "guid": "0588e87a-1b83-f711-dc51-af9761e7ff97",
+           "uid": "s:200~a:643197",
+           "name": "Max O'Dowd",
+           "lastName": "O'Dowd",
+           "shortName": "O'Dowd",
+           "fullName": "Maxwell Patrick O'Dowd",
+           "displayName": "Max O'Dowd",
+           "position": {
+            "abbreviation": "OBT"
+           },
+           "battingName": "MP O'Dowd",
+           "fieldingName": "O'Dowd",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/full/643197.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/643197.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/7",
+          "wicketNumber": 7,
+          "wicketOver": 53.5,
+          "fowType": "out",
+          "runs": 159,
+          "runsScored": 14,
+          "ballsFaced": 47,
+          "athlete": {
+           "id": "547764",
+           "guid": "e8d1929d-c7b7-1d9e-6b11-ae3136713ae5",
+           "uid": "s:200~a:547764",
+           "name": "Cam Fletcher",
+           "lastName": "Fletcher",
+           "shortName": "Fletcher",
+           "fullName": "Cameron Dean Fletcher",
+           "displayName": "Cam Fletcher",
+           "position": {
+            "abbreviation": "WBT"
+           },
+           "battingName": "CD Fletcher",
+           "fieldingName": "Fletcher",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/547764.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/8",
+          "wicketNumber": 8,
+          "wicketOver": 73.4,
+          "fowType": "out",
+          "runs": 230,
+          "runsScored": 21,
+          "ballsFaced": 69,
+          "athlete": {
+           "id": "1214273",
+           "guid": "6502bbd8-d6ae-3c40-a9ad-df050264f065",
+           "uid": "s:200~a:1214273",
+           "name": "Ryan Harrison",
+           "lastName": "Harrison",
+           "shortName": "Harrison",
+           "fullName": "Ryan David Harrison",
+           "displayName": "Ryan Harrison",
+           "position": {
+            "abbreviation": "UKN"
+           },
+           "battingName": "RD Harrison",
+           "fieldingName": "Harrison",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1214273.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/9",
+          "wicketNumber": 9,
+          "wicketOver": 77.6,
+          "fowType": "out",
+          "runs": 238,
+          "runsScored": 4,
+          "ballsFaced": 18,
+          "athlete": {
+           "id": "1510444",
+           "guid": "9194388e-e1c2-386b-8741-ccdceecc4132",
+           "uid": "s:200~a:1510444",
+           "name": "Jaskaran Sandhu",
+           "lastName": "Sandhu",
+           "shortName": "Sandhu",
+           "fullName": "Jaskaran Sandhu",
+           "displayName": "Jaskaran Sandhu",
+           "position": {
+            "abbreviation": "AR"
+           },
+           "battingName": "J Sandhu",
+           "fieldingName": "Sandhu",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1510444.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         },
+         {
+          "$ref": "http://new.core.espnuk.org/v2/sports/cricket/leagues/917509/events/1552542/competitions/1552542/competitors/2459/linescores/1/3/fow/10",
+          "wicketNumber": 10,
+          "wicketOver": 83.1,
+          "fowType": "out",
+          "runs": 261,
+          "runsScored": 97,
+          "ballsFaced": 128,
+          "athlete": {
+           "id": "1211816",
+           "guid": "e0090250-ae17-33b6-944a-e598bcd6f5e9",
+           "uid": "s:200~a:1211816",
+           "name": "Simon Keene",
+           "lastName": "Keene",
+           "shortName": "Keene",
+           "fullName": "Simon Keene",
+           "displayName": "Simon Keene",
+           "position": {
+            "abbreviation": "AR"
+           },
+           "battingName": "S Keene",
+           "fieldingName": "Keene",
+           "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/cricket/players/default-player-logo-500.png",
+            "rel": [
+             "full",
+             "default"
+            ]
+           },
+           "links": [
+            {
+             "rel": [
+              "playercard",
+              "desktop"
+             ],
+             "href": "https://www.cricinfo.com/ci/content/player/1211816.html",
+             "text": "Player Card"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "",
+        "displayValue": ""
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "displayClock": "0'",
+     "presentLocalTime": "23:48",
+     "period": 3,
+     "session": "Day 2",
+     "battingTeamId": 2459,
+     "summary": "Auckland lead by 281 runs",
+     "type": {
+      "id": "112",
+      "description": "Stumps",
+      "detail": "Live",
+      "shortDetail": "Live",
+      "state": "in",
+      "statusPrimary": "Live"
+     },
+     "displayPeriod": "3rd"
+    },
+    "tiebreaker": [],
+    "boxscoreMinutes": false,
+    "commentaryCount": 1023
+   }
+  ],
+  "links": [
+   {
+    "rel": [
+     "event",
+     "boxscore",
+     "match",
+     "live",
+     "summary",
+     "desktop"
+    ],
+    "href": "https://www.espn.in/cricket/series/8828/game/1552542/central-districts-vs-auckland-10th-match-plunket-shield-2026-27",
+    "text": "Summary",
+    "shortText": "Summary",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ],
+  "leagues": [
+   {
+    "id": "8828",
+    "name": "Plunket Shield 2026",
+    "shortName": "Plunket Shield",
+    "slug": "plunket-shield",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "serieshome",
+       "desktop"
+      ],
+      "href": "https://www.espn.in/cricket/series/_/id/8828/season/2026/plunket-shield",
+      "text": "Series Home",
+      "shortText": "Series Home",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "table",
+       "desktop"
+      ],
+      "href": "https://www.espn.in/cricket/table/series/8828/season/2026/plunket-shield",
+      "text": "Table",
+      "shortText": "Table",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "records",
+       "desktop"
+      ],
+      "href": "https://www.cricinfo.com/ci/engine/records/index.html?id=503;type=trophy",
+      "text": "Records",
+      "shortText": "Records",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "fixtures",
+       "desktop"
+      ],
+      "href": "https://www.espn.in/cricket/scores/series/8828/season/2026/plunket-shield",
+      "text": "Fixtures",
+      "shortText": "Fixtures",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "statistics",
+       "desktop"
+      ],
+      "href": "https://www.cricinfo.com/ci/engine/series/1552524.html?view=records",
+      "text": "Statistics",
+      "shortText": "Statistics",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "season",
+       "desktop"
+      ],
+      "href": "https://www.cricinfo.com/ci/engine/series/index.html?search=Plunket+Shield;view=season",
+      "text": "Season",
+      "shortText": "Season",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ],
+    "leagueType": "Secondary",
+    "isTournament": true,
+    "abbreviation": "Plunket Shield",
+    "link": {
+     "language": "en",
+     "rel": [
+      "serieshome",
+      "desktop"
+     ],
+     "href": "https://www.espn.in/cricket/series/_/id/8828/season/2026/plunket-shield",
+     "text": "Series Home",
+     "shortText": "Series Home",
+     "isExternal": false,
+     "isPremium": false
+    }
+   }
+  ],
+  "title": "AUCK 261/10  (83.1 ov, Angus Olliver 0*, Oscar Mabin 2/53) - Stumps",
+  "league": {
+   "id": "8828",
+   "uid": "s:200~l:8828",
+   "name": "Plunket Shield",
+   "shortName": "Plunket Shield",
+   "abbreviation": "Plunket Shield",
+   "slug": "8828",
+   "logos": [
+    {
+     "href": "https://a.espncdn.com/i/leaguelogos/cricket/500/8828.png",
+     "rel": [
+      "full",
+      "default"
+     ]
+    }
+   ],
+   "isTournament": true,
+   "links": [
+    {
+     "rel": [
+      "serieshome",
+      "desktop"
+     ],
+     "href": "https://www.espn.in/cricket/series/_/id/8828/season/2026/8828",
+     "text": "Series Home"
+    },
+    {
+     "rel": [
+      "table",
+      "desktop"
+     ],
+     "href": "https://www.espn.in/cricket/table/series/8828/season/2026/8828",
+     "text": "Table"
+    },
+    {
+     "rel": [
+      "records",
+      "desktop"
+     ],
+     "href": "https://www.cricinfo.com/ci/engine/records/index.html?id=503;type=trophy",
+     "text": "Records"
+    },
+    {
+     "rel": [
+      "fixtures",
+      "desktop"
+     ],
+     "href": "https://www.espn.in/cricket/scores/series/8828/season/2026/8828",
+     "text": "Fixtures"
+    },
+    {
+     "rel": [
+      "statistics",
+      "desktop"
+     ],
+     "href": "https://www.cricinfo.com/ci/engine/series/1552524.html?view=records",
+     "text": "Statistics"
+    },
+    {
+     "rel": [
+      "season",
+      "desktop"
+     ],
+     "href": "https://www.cricinfo.com/ci/engine/series/index.html?search=Plunket+Shield;view=season",
+     "text": "Season"
+    }
+   ],
+   "link": {
+    "rel": [
+     "event",
+     "league",
+     "serieshome",
+     "desktop"
+    ],
+    "href": "https://www.espn.in/cricket/series/_/id/8828/season/2026/plunket-shield",
+    "text": "Series Home",
+    "shortText": "Series Home",
+    "isExternal": false,
+    "isPremium": false
+   }
+  }
+ },
+ "gameInfo": {
+  "venue": {
+   "id": "58857",
+   "fullName": "McLean Park, Napier",
+   "shortName": "McLean Park, Napier",
+   "address": {
+    "city": "Napier",
+    "zipCode": "",
+    "country": "New Zealand",
+    "summary": ""
+   },
+   "capacity": 10500,
+   "grass": true,
+   "images": [],
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "ground",
+      "desktop"
+     ],
+     "href": "https://www.cricinfo.com/ci/content/ground/58857.html",
+     "text": "Ground",
+     "shortText": "Ground",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ]
+  }
+ }
+}

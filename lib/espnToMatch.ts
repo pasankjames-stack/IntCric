@@ -107,6 +107,8 @@ export function matchFromSummary(json: unknown, id: string): Match | undefined {
   if (header.statusText) ev.statusText = header.statusText;
   if (header.summary) ev.summary = header.summary;
   if (header.session) ev.session = header.session;
-  const series = str(obj(obj(summary.header).league).name) || seriesOf(description);
+  const league = str(obj(obj(summary.header).league).name);
+  if (league) ev.league = league;
+  const series = league || seriesOf(description);
   return build(ev, series, header.teams.map((t) => t.score));
 }
