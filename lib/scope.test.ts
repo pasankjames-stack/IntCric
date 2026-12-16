@@ -28,12 +28,14 @@ describe("scopeOf", () => {
   test("first-class by country code", () => {
     const fc = { classCard: "First-class", internationalClassId: "0" };
     expect(scopeOf(ev({ ...fc, teams: ["Northern Districts", "Wellington"], countries: ["NZ", "NZ"], description: "10th Match, Plunket Shield at Napier, Dec 15-18 2026" }))).toEqual({ format: "First-class" });
-    expect(scopeOf(ev({ ...fc, teams: ["Mashonaland Eagles", "Matabeleland Tuskers"], countries: ["ZW", "ZW"], description: "3rd Match, Logan Cup at Harare, Dec 15-18 2026" }))).toEqual({ dropped: "first-class outside the eight countries" });
+    expect(scopeOf(ev({ ...fc, teams: ["Mashonaland Eagles", "Matabeleland Tuskers"], countries: ["ZW", "ZW"], description: "3rd Match, Logan Cup at Harare, Dec 15-18 2026" }))).toEqual({ dropped: "first-class outside the four countries" });
   });
 
   test('first-class by competition when codes are "www"', () => {
     const fc = { classCard: "First-class", internationalClassId: "0", countries: ["www", "www"] as [string, string] };
-    expect(scopeOf(ev({ ...fc, teams: ["TBA", "TBA"], description: "Final, Ranji Trophy, Feb 27-Mar 3 2027" }))).toEqual({ format: "First-class" });
+    expect(scopeOf(ev({ ...fc, teams: ["TBA", "TBA"], description: "Final, Sheffield Shield, Mar 20-24 2027" }))).toEqual({ format: "First-class" });
+    expect(scopeOf(ev({ ...fc, teams: ["TBA", "TBA"], description: "Final, Ranji Trophy, Feb 27-Mar 3 2027" }))).toEqual({ dropped: "first-class outside the four countries" });
+    expect(scopeOf(ev({ ...fc, teams: ["Karachi Whites", "Lahore Blues"], description: "5th Match, Quaid-e-Azam Trophy at Karachi, Dec 4-7 2026" }))).toEqual({ dropped: "first-class outside the four countries" });
     expect(scopeOf(ev({ ...fc, teams: ["Surrey", "Kent"], description: "5th Match, County Championship Division One at The Oval, Apr 1-4 2027" }))).toEqual({ format: "First-class" });
     expect(scopeOf(ev({ ...fc, teams: ["Galle", "Colombo"], description: "Group A, Major League 4-day Tournament at Colombo, Jan 10-13 2027" }))).toEqual({ format: "First-class" });
   });
@@ -41,7 +43,9 @@ describe("scopeOf", () => {
   test("first-class by touring side", () => {
     const fc = { classCard: "First-class", internationalClassId: "0", description: "Tour match at Somewhere, Dec 4 2026" };
     expect(scopeOf(ev({ ...fc, teams: ["England Lions", "South Africa A"], countries: ["www", "ZA"] }))).toEqual({ format: "First-class" });
-    expect(scopeOf(ev({ ...fc, teams: ["Bangladesh A", "Zimbabwe A"], countries: ["BD", "ZW"] }))).toEqual({ dropped: "first-class outside the eight countries" });
+    expect(scopeOf(ev({ ...fc, teams: ["India A", "South Africa A"], countries: ["IN", "ZA"] }))).toEqual({ dropped: "first-class outside the four countries" });
+    expect(scopeOf(ev({ ...fc, teams: ["Titans", "Lions"], countries: ["ZA", "ZA"], description: "4-Day Series at Centurion, Dec 4-7 2026" }))).toEqual({ dropped: "first-class outside the four countries" });
+    expect(scopeOf(ev({ ...fc, teams: ["Bangladesh A", "Zimbabwe A"], countries: ["BD", "ZW"] }))).toEqual({ dropped: "first-class outside the four countries" });
   });
 
   test("drops women's by class and by team name", () => {

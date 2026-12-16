@@ -1,4 +1,4 @@
-// Men's domestic first-class competitions in the eight first-class countries.
+// Men's domestic first-class competitions in the four first-class countries (Australia, England, New Zealand, Sri Lanka).
 // A match counts as first-class if its series name matches one of these.
 // To add a competition, add a word or phrase that appears in its series name.
 
@@ -6,11 +6,7 @@ export const FIRST_CLASS_COMPETITIONS: { country: string; match: RegExp }[] = [
   { country: "Australia", match: /sheffield shield/i },
   { country: "England", match: /county championship/i },
   { country: "New Zealand", match: /plunket shield/i },
-  { country: "India", match: /ranji trophy|duleep trophy|irani (cup|trophy)/i },
-  { country: "Pakistan", match: /quaid-?e-?azam trophy|president'?s trophy/i },
-  { country: "South Africa", match: /(4|four)-?day (domestic )?series|csa (4|four)-?day|first-class series/i },
   { country: "Sri Lanka", match: /major (league|clubs).*(tier a|first[- ]class|3[- ]day|4[- ]day)|national super league 4/i },
-  { country: "West Indies", match: /west indies championship|regional 4-?day|4-?day championship/i },
 ];
 
 // Touring "A" sides and warm-ups also count when the match is multi-day.

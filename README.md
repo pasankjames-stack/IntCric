@@ -25,8 +25,7 @@ Scope:
 
 - All men's Test matches are shown.
 - ODIs are shown when at least one side is a Test nation.
-- First-class matches are shown when they involve England, Australia, New Zealand, Sri Lanka,
-  South Africa, West Indies, India or Pakistan.
+- First-class matches are shown when they involve England, Australia, New Zealand or Sri Lanka.
 - T20s, List A (other one-day) games and women's cricket are filtered out.
 
 ## Where the data comes from
