@@ -1,6 +1,6 @@
 # ESPN-only data — design
 
-Date: 2026-12-16. Status: draft for owner approval.
+Date: 2026-12-16. Status: draft for owner approval (priority order confirmed by owner).
 
 ## Intent
 
@@ -24,7 +24,14 @@ Success: open the app and see the current scores straight away, with every innin
   - **First-class:** men's first-class games involving teams from **England, Australia, New Zealand, Sri Lanka, South Africa, West Indies, India or Pakistan**.
     - Not Bangladesh, Zimbabwe, Afghanistan or Ireland domestic cricket.
     - Their national or A sides still count when they play one of the eight.
-- Priority teams are fixed to **Sri Lanka and New Zealand**. They sort first within a format, as now, and are highlighted on cards.
+- Priority teams are fixed to **Sri Lanka and New Zealand national sides** (their domestic sides don't count). The Live page order is the owner's:
+  1. Sri Lanka or New Zealand Tests
+  2. other Tests
+  3. Sri Lanka or New Zealand ODIs
+  4. other ODIs
+  5. first-class
+
+  Within each group, the earliest start comes first. Cards with Sri Lanka or New Zealand are highlighted.
 
 ## Non-goals
 
@@ -96,7 +103,7 @@ Success: open the app and see the current scores straight away, with every innin
   - day from `session`
   - STUMPS / TEA / LUNCH / INNINGS BREAK from `type.description`
   - situation line from `summary`
-- Top 3: Tests, then ODIs, then first-class. Sri Lanka or New Zealand first within each format, then earliest start. "Show all" below.
+- Top 3 in the order given under Goals. "Show all" lists the rest in the same order.
 - If the list can't be fetched, show the last good copy with "As of …" on each card (the existing `staleSince`), or the error note if there's none.
 - The page keeps refreshing every 2 minutes and on returning to the app (existing `LiveRefresher`).
 
