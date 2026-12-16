@@ -1,0 +1,56 @@
+{
+ "header": {
+  "id": "1525674",
+  "league": {
+   "name": "England tour of South Africa 2026/27"
+  },
+  "competitions": [
+   {
+    "date": "2027-01-10T08:00Z",
+    "description": "1st ODI",
+    "class": {
+     "internationalClassId": "2",
+     "generalClassId": "5",
+     "generalClassCard": "ODI",
+     "name": "One-Day Internationals",
+     "eventType": "ODI"
+    },
+    "status": {
+     "displayClock": "0'",
+     "presentLocalTime": "11:36",
+     "period": 0,
+     "summary": "Starts at 10:00 local time",
+     "type": {
+      "id": "0",
+      "description": "Scheduled",
+      "detail": "Scheduled",
+      "shortDetail": "Scheduled",
+      "state": "pre"
+     },
+     "displayPeriod": "0th"
+    },
+    "competitors": [
+     {
+      "team": {
+       "displayName": "South Africa",
+       "countryCode": null
+      },
+      "linescores": []
+     },
+     {
+      "team": {
+       "displayName": "England",
+       "countryCode": null
+      },
+      "linescores": []
+     }
+    ]
+   }
+  ]
+ },
+ "gameInfo": {
+  "venue": {
+   "fullName": "Boland Park, Paarl"
+  }
+ }
+}

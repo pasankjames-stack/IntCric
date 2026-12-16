@@ -52,7 +52,7 @@ type InningsTotal = { period: number; team: string; runs: number; wickets: numbe
 
 // The live API nests the match under header.competitions[0]; trimmed copies have it on
 // header itself. Accept both.
-function headerMatch(summary: Obj): Obj {
+export function headerMatch(summary: Obj): Obj {
   const header = obj(summary.header);
   const comp = obj(arr(header.competitions)[0]);
   return arr(comp.competitors).length ? comp : header;
