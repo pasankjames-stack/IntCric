@@ -26,7 +26,7 @@ export function scopeOf(ev: EspnEvent): { format: Format } | { dropped: string }
   if (ev.classCard === "First-class") {
     const ok =
       (ev.countries ?? []).some((c) => FIRST_CLASS_COUNTRY_CODES.includes(c)) ||
-      FIRST_CLASS_COMPETITIONS.some((c) => c.match.test(ev.description)) ||
+      FIRST_CLASS_COMPETITIONS.some((c) => c.match.test(ev.description) || c.match.test(ev.league ?? "")) ||
       ev.teams.some(isEightSide);
     return ok ? { format: "First-class" } : { dropped: "first-class outside the eight countries" };
   }

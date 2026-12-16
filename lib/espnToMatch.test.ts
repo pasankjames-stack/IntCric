@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import nswWa from "./__fixtures__/espn-summary-nsw-wa.json";
 import preOdi from "./__fixtures__/espn-summary-pre-odi.json";
+import plunket from "./__fixtures__/espn-summary-plunket.json";
 import type { EspnEvent } from "./espnMatch";
 import { breakLabel, dayNumber } from "./matchText";
 import { eventToMatch, espnStatus, matchFromSummary, matchId, normaliseScore, parseMatchId } from "./espnToMatch";
@@ -112,6 +113,14 @@ describe("matchFromSummary", () => {
     expect(m.format).toBe("First-class");
     expect(m.series).toBe("Sheffield Shield");
     expect(m.teams.map((t) => t.score)).toEqual(["405 (96.4)", "228/4 (69.3)"]);
+  });
+
+  test("real first-class summary: competition named only in the league, no country codes -> kept", () => {
+    const m = matchFromSummary(plunket, "8828-1552542")!;
+    expect(m).toBeDefined();
+    expect(m.format).toBe("First-class");
+    expect(m.series).toBe("Plunket Shield");
+    expect(m.teams.map((t) => t.name)).toEqual(["Central Districts", "Auckland"]);
   });
 
   test("bad id -> undefined", () => {

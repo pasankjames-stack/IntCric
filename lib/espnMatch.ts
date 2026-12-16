@@ -4,6 +4,7 @@ export type EspnEvent = {
   id: string;
   leagueId: string;
   description: string; // "2nd ODI (D/N), Bangladesh tour of South Africa at Gqeberha, Dec 4 2026"
+  league?: string; // competition name, when known separately (match summaries say only "10th Match" in description)
   date: string; // ISO start time
   classCard: string; // ESPN's generalClassCard: "Test", "ODI", "First-class", "T20I", "List A", ...
   internationalClassId: string; // "1" Test, "2" ODI, "3" T20I, "0" not international
