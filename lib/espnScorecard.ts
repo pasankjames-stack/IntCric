@@ -124,6 +124,13 @@ export function mapSummaryHeader(json: unknown): EspnHeader | undefined {
   return header;
 }
 
+// How the batter got out. ESPN now sends it under statistics.batting; older summaries had it on the entry.
+function dismissalOf(e: Obj): string {
+  const now = str(obj(obj(obj(e.statistics).batting).outDetails).shortText);
+  const before = str(obj(obj(e.batting).outDetails).shortText);
+  return decode(now || before).trim();
+}
+
 export function mapSummary(json: unknown, link?: string): EspnScorecard | undefined {
   const summary = obj(json);
   const rosters = arr(summary.rosters).map(obj);
@@ -158,7 +165,7 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
           {
             order: num(s.battingPosition),
             name: p.name,
-            dismissal: decode(str(obj(obj(e.batting).outDetails).shortText)) || (s.notouts === "1" ? "not out" : ""),
+            dismissal: dismissalOf(e) || (s.notouts === "1" ? "not out" : ""),
             runs: num(s.runs),
             balls: num(s.ballsFaced),
             fours: num(s.fours),

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import fixture from "./__fixtures__/espn-summary-nsw-wa.json";
+import plunketFull from "./__fixtures__/espn-summary-plunket-full.json";
 import { mapSummary, mapSummaryHeader } from "./espnScorecard";
 
 describe("mapSummary", () => {
@@ -173,5 +174,45 @@ describe("mapSummaryHeader", () => {
     const one = structuredClone(fixture) as { header: { competitors: unknown[] } };
     one.header.competitors = one.header.competitors.slice(0, 1);
     expect(mapSummaryHeader(one)).toBeUndefined();
+  });
+
+});
+
+describe("mapSummary dismissals", () => {
+  test("dismissals in ESPN's current layout (statistics.batting.outDetails)", () => {
+    const sc = mapSummary(plunketFull)!;
+    const all = sc.innings.flatMap((i) => i.batting);
+    const how = (name: string) => all.find((b) => b.name === name)?.dismissal;
+    expect(how("Curtis Heaphy")).toBe("c †Fletcher b Keene");
+    expect(how("Taylor Bettelheim")).toBe("b Olliver");
+    expect(how("Tom Bruce")).toBe("c Sandhu b Olliver");
+    expect(how("Raymond Toole")).toBe("not out");
+    // every batter has a dismissal line
+    expect(all.filter((b) => !b.dismissal)).toEqual([]);
+  });
+
+  test("other dismissal kinds, entities, old layout fallback, and new layout winning over old", () => {
+    const json = structuredClone(plunketFull) as typeof plunketFull;
+    type Entry = { statistics: { categories: unknown[]; batting?: { outDetails: { shortText: string } } }; batting?: unknown };
+    const set = (name: string, apply: (e: Entry) => void) => {
+      for (const r of json.rosters)
+        for (const p of r.roster)
+          if (p.athlete.displayName === name)
+            for (const l of p.linescores) for (const e of l.linescores as Entry[]) if (e.statistics.batting) apply(e);
+    };
+    set("Tom Bruce", (e) => { e.statistics.batting!.outDetails.shortText = "lbw b Olliver"; });
+    set("Dane Cleaver", (e) => { e.statistics.batting!.outDetails.shortText = "st &dagger;Fletcher b Keene"; });
+    set("Josh Clarkson", (e) => { e.statistics.batting!.outDetails.shortText = "&nbsp;run out (Sandhu/&dagger;Fletcher)"; });
+    set("Angus Schaw", (e) => { e.statistics.batting!.outDetails.shortText = "c &amp; b Samrath Singh"; });
+    set("Brett Randell", (e) => { delete e.statistics.batting; e.batting = { outDetails: { shortText: "retired hurt" } }; });
+    set("Jake Gibson", (e) => { e.batting = { outDetails: { shortText: "old text" } }; });
+    const all = mapSummary(json)!.innings.flatMap((i) => i.batting);
+    const how = (name: string) => all.find((b) => b.name === name)?.dismissal;
+    expect(how("Tom Bruce")).toBe("lbw b Olliver");
+    expect(how("Dane Cleaver")).toBe("st †Fletcher b Keene");
+    expect(how("Josh Clarkson")).toBe("run out (Sandhu/†Fletcher)");
+    expect(how("Angus Schaw")).toBe("c & b Samrath Singh");
+    expect(how("Brett Randell")).toBe("retired hurt");
+    expect(how("Jake Gibson")).toBe("b Sandhu");
   });
 });
