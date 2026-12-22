@@ -78,6 +78,27 @@ describe("parseScorepanel", () => {
     });
   });
 
+  test("decodes HTML entities in text ESPN sends", () => {
+    const sample = {
+      scores: [{ events: [{
+        id: "1", leagueId: "2", date: "2026-12-17T04:30Z",
+        description: "Final, Trinidad &amp; Tobago v Barbados at Port of Spain",
+        status: { type: { state: "post", description: "Result" }, summary: "Colts CC won by an inns &amp; 25 runs" },
+        competitions: [{
+          class: { generalClassCard: "First-class" },
+          venue: { fullName: "Queen&#39;s Park Oval" },
+          competitors: [{ team: { displayName: "Trinidad &amp; Tobago" } }, { team: { displayName: "Barbados" } }],
+        }],
+      }] }],
+    };
+    expect(parseScorepanel(sample)[0]).toMatchObject({
+      description: "Final, Trinidad & Tobago v Barbados at Port of Spain",
+      summary: "Colts CC won by an inns & 25 runs",
+      venue: "Queen's Park Oval",
+      teams: ["Trinidad & Tobago", "Barbados"],
+    });
+  });
+
   test("ignores malformed input", () => {
     expect(parseScorepanel(null)).toEqual([]);
     expect(parseScorepanel({ scores: [{ events: [{ id: "x" }] }] })).toEqual([]);

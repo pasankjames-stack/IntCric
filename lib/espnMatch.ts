@@ -1,4 +1,5 @@
 // Reads ESPN's scorepanel JSON into events. Pure (no network), tested in espnMatch.test.ts.
+import { decodeText } from "./html";
 
 export type EspnEvent = {
   id: string;
@@ -24,6 +25,7 @@ type Obj = Record<string, unknown>;
 const obj = (x: unknown): Obj => (x && typeof x === "object" ? (x as Obj) : {});
 const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
 const str = (x: unknown): string => (typeof x === "string" ? x : "");
+const text = (x: unknown): string => decodeText(str(x));
 
 // Reads ESPN's scorepanel JSON. Events missing anything we need are skipped.
 export function parseScorepanel(json: unknown): EspnEvent[] {
@@ -32,7 +34,7 @@ export function parseScorepanel(json: unknown): EspnEvent[] {
       const e = obj(raw);
       const comp = obj(arr(e.competitions)[0]);
       const cls = obj(comp.class);
-      const teams = arr(comp.competitors).map((c) => str(obj(obj(c).team).displayName));
+      const teams = arr(comp.competitors).map((c) => text(obj(obj(c).team).displayName));
       const countries = arr(comp.competitors).map((c) => str(obj(obj(c).team).countryCode));
       const scores = arr(comp.competitors).map((c) => str(obj(c).score));
       const status = obj(e.status);
@@ -45,7 +47,7 @@ export function parseScorepanel(json: unknown): EspnEvent[] {
       const event: EspnEvent = {
         id,
         leagueId,
-        description: str(e.description),
+        description: text(e.description),
         date: str(e.date),
         classCard: str(cls.generalClassCard),
         internationalClassId: str(cls.internationalClassId),
@@ -54,10 +56,10 @@ export function parseScorepanel(json: unknown): EspnEvent[] {
       };
       if (link) event.link = link;
       const extras = {
-        venue: str(obj(comp.venue).fullName),
-        statusText: str(obj(status.type).description),
-        summary: str(status.summary),
-        session: str(status.session),
+        venue: text(obj(comp.venue).fullName),
+        statusText: text(obj(status.type).description),
+        summary: text(status.summary),
+        session: text(status.session),
       };
       for (const [k, v] of Object.entries(extras)) if (v) (event as Record<string, unknown>)[k] = v;
       if (countries.length === 2 && countries.some(Boolean)) event.countries = [countries[0], countries[1]];

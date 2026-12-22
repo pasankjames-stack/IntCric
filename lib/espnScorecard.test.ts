@@ -216,3 +216,16 @@ describe("mapSummary dismissals", () => {
     expect(how("Jake Gibson")).toBe("b Sandhu");
   });
 });
+
+describe("mapSummaryHeader text", () => {
+  test("decodes HTML entities in the result and team names", () => {
+    const json = structuredClone(plunketFull) as typeof plunketFull;
+    const comp = json.header.competitions[0] as { status: { summary?: string }; competitors: { team: { displayName: string } }[] };
+    comp.status.summary = "Auckland won by an inns &amp; 25 runs";
+    const h = mapSummaryHeader(json)!;
+    expect(h.summary).toBe("Auckland won by an inns & 25 runs");
+    // team scores still line up with the innings after decoding
+    expect(h.teams.map((t) => t.name)).toEqual(["Central Districts", "Auckland"]);
+    expect(h.teams[1].score).toBe("147 & 261 (83.1)");
+  });
+});
