@@ -3,6 +3,7 @@
 // espnScorecard.test.ts. The data layout is described at the end of
 // docs/superpowers/plans/2026-12-04-in-app-scorecard.md ("Observed ESPN shapes").
 import type { BattingRow, BowlingRow, Innings, TeamScore } from "./types";
+import { decodeText } from "./html";
 
 // Just the match header: state, status and every innings' total. Used for live cards.
 export type EspnHeader = {
@@ -38,13 +39,7 @@ const statsOf = (entry: Obj): Record<string, string> => {
   return Object.fromEntries(Object.entries(obj(raw)).map(([k, v]) => [k, str(v)]));
 };
 
-const decode = (s: string) =>
-  s
-    .replace(/&dagger;/g, "†")
-    .replace(/&amp;/g, "&")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+const decode = decodeText;
 
 const ordinal = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`);
 
@@ -114,10 +109,11 @@ export function mapSummaryHeader(json: unknown): EspnHeader | undefined {
   if (state !== "pre" && state !== "in" && state !== "post") return undefined;
   const names = arr(match.competitors).map((c) => str(obj(obj(c).team).displayName));
   if (names.length !== 2 || names.some((n) => !n)) return undefined;
-  const header: EspnHeader = { state, teams: teamScores(names, inningsTotals(summary)) };
-  const statusText = str(obj(status.type).description);
-  const summaryText = str(status.summary);
-  const session = str(status.session);
+  const teams = teamScores(names, inningsTotals(summary)).map((t) => ({ ...t, name: decode(t.name) }));
+  const header: EspnHeader = { state, teams };
+  const statusText = decode(str(obj(status.type).description));
+  const summaryText = decode(str(status.summary));
+  const session = decode(str(status.session));
   if (statusText) header.statusText = statusText;
   if (summaryText) header.summary = summaryText;
   if (session) header.session = session;
@@ -202,7 +198,7 @@ export function mapSummary(json: unknown, link?: string): EspnScorecard | undefi
     });
 
     return {
-      title: `${t.team} ${ordinal(n)} innings`,
+      title: `${decode(t.team)} ${ordinal(n)} innings`,
       total: `${runsText(t)} (${t.overs} ov)`,
       extras: extrasText(t.stats),
       batting: batting.map(({ order: _order, ...row }) => row),

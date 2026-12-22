@@ -1,4 +1,5 @@
 // ESPN events and match summaries -> our Match type. Pure; tested in espnToMatch.test.ts.
+import { decodeText } from "./html";
 import type { Match, TeamScore } from "./types";
 import type { EspnEvent } from "./espnMatch";
 import { headerMatch, mapSummaryHeader } from "./espnScorecard";
@@ -90,7 +91,7 @@ export function matchFromSummary(json: unknown, id: string): Match | undefined {
   const cls = obj(comp.class);
   const competitors = arr(comp.competitors);
   const countries = competitors.map((c) => str(obj(obj(c).team).countryCode));
-  const description = str(comp.description);
+  const description = decodeText(str(comp.description));
   const ev: EspnEvent = {
     id: parsed.eventId,
     leagueId: parsed.leagueId,
@@ -102,12 +103,12 @@ export function matchFromSummary(json: unknown, id: string): Match | undefined {
     state: header.state,
   };
   if (countries.length === 2 && countries.some(Boolean)) ev.countries = [countries[0], countries[1]];
-  const venue = str(obj(obj(summary.gameInfo).venue).fullName);
+  const venue = decodeText(str(obj(obj(summary.gameInfo).venue).fullName));
   if (venue) ev.venue = venue;
   if (header.statusText) ev.statusText = header.statusText;
   if (header.summary) ev.summary = header.summary;
   if (header.session) ev.session = header.session;
-  const league = str(obj(obj(summary.header).league).name);
+  const league = decodeText(str(obj(obj(summary.header).league).name));
   if (league) ev.league = league;
   const series = league || seriesOf(description);
   return build(ev, series, header.teams.map((t) => t.score));
